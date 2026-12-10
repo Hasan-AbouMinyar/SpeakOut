@@ -6,7 +6,8 @@
   all the way round; she comes back to face you. Her face, expressions and lip shapes are painted live on her screen
   glass (`src/companion/robot3d.ts`; the shapes are shared with the static picture in `src/companion/faceArt.ts`).
   Without WebGL the static render shows, as before.
-- The big pictures are real photographs (Wikimedia Commons, credits in `docs/licenses.md` and Settings › About).
+- The big pictures are real objects, cut out with a soft studio shadow (product-shot style), rendered from free
+  Poly Haven 3D models (CC0) in Ava's light (`scripts/objects/`, `public/objects/`).
 - The small pictures are Phosphor line icons (MIT) in the one accent colour, instead of the colourful 3D emoji.
 
 ## 2026-12-10 — SpeakOut, Ava in 3D, a calmer look

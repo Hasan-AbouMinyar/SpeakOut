@@ -1,0 +1,56 @@
+<!doctype html><html><body style="margin:0;background:transparent">
+<script type="importmap">{"imports":{"three":"./three/build/three.module.js","three/addons/":"./three/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three'
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
+const P = new URLSearchParams(location.search)
+const W = 1200, H = 750
+const yaw = +(P.get('yaw') ?? -0.6), pitch = +(P.get('pitch') ?? 0.32), fill = +(P.get('fill') ?? 0.72)
+const r = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true })
+r.setPixelRatio(1); r.setSize(W, H)
+r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 1.0
+r.outputColorSpace = THREE.SRGBColorSpace
+r.shadowMap.enabled = true; r.shadowMap.type = THREE.VSMShadowMap
+document.body.appendChild(r.domElement)
+const scene = new THREE.Scene()
+const pm = new THREE.PMREMGenerator(r)
+scene.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture
+scene.environmentIntensity = 0.55
+const gltf = await new GLTFLoader().loadAsync(`./m/${P.get('m')}/model.gltf`)
+const obj = gltf.scene
+const keep = P.get('keep') && new RegExp(P.get('keep'))
+if (keep) { const drop = []; obj.traverse(o => { if (o.isMesh && !keep.test(o.name) && !keep.test(o.parent?.name ?? '')) drop.push(o) }); drop.forEach(o => o.removeFromParent()) }
+obj.traverse(o => {
+  if (!o.isMesh) return
+  o.castShadow = true; o.receiveShadow = true
+  const ms = Array.isArray(o.material) ? o.material : [o.material]
+  for (const m of ms) if (m.transmission > 0 || (!P.has("noglass") && /glass/i.test(m.name))) {
+    // glass: the transmission pass has nothing behind it on a transparent canvas, so draw it as clear reflective glass
+    m.transmission = 0; m.transparent = true; m.opacity = 0.28; m.roughness = 0.04; m.metalness = 0; m.depthWrite = false
+    m.color?.set("#eef3fa"); m.map = null; m.envMapIntensity = 2.2; m.needsUpdate = true
+  }
+})
+obj.rotation.y = yaw
+const box = new THREE.Box3().setFromObject(obj), size = box.getSize(new THREE.Vector3()), c = box.getCenter(new THREE.Vector3())
+obj.position.sub(new THREE.Vector3(c.x, box.min.y, c.z))
+scene.add(obj)
+const R = Math.max(size.x, size.y, size.z)
+// soft shadow on an invisible floor
+const floor = new THREE.Mesh(new THREE.PlaneGeometry(R * 8, R * 8), new THREE.ShadowMaterial({ opacity: 0.18 }))
+floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(floor)
+const key = new THREE.DirectionalLight('#ffffff', 2.6); key.position.set(-R * 2, R * 4, R * 2.5); key.castShadow = true
+key.shadow.mapSize.set(2048, 2048); key.shadow.radius = 18; key.shadow.blurSamples = 25
+const sc = key.shadow.camera; sc.left = sc.bottom = -R * 2; sc.right = sc.top = R * 2; sc.near = 0.01; sc.far = R * 12; key.shadow.bias = -0.0005
+scene.add(key)
+const rim = new THREE.DirectionalLight('#e3ecff', 2.2); rim.position.set(R * 3, R * 2, -R * 3); scene.add(rim)
+scene.add(new THREE.HemisphereLight('#ffffff', '#d5dbe5', 0.5))
+const cam = new THREE.PerspectiveCamera(24, W / H, R * 0.01, R * 50)
+const target = new THREE.Vector3(0, size.y * 0.48, 0)
+const sphere = new THREE.Box3().setFromObject(obj).getBoundingSphere(new THREE.Sphere())
+const vfov = cam.fov * Math.PI / 180, hfov = 2 * Math.atan(Math.tan(vfov / 2) * cam.aspect)
+const dist = sphere.radius / Math.sin(Math.min(vfov, hfov) / 2) * (0.72 / fill)
+cam.position.set(0, target.y + Math.sin(pitch) * dist, Math.cos(pitch) * dist); cam.lookAt(target)
+r.render(scene, cam)
+window.__png = r.domElement.toDataURL('image/png'); window.__done = true
+</script></body></html>

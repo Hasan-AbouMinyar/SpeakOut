@@ -370,7 +370,7 @@ function Credits() {
     <section aria-label="المصادر" className="desk space-y-2 p-5 text-sm md:p-6">
       <h2 className="font-semibold">المصادر</h2>
       <ul className="space-y-1.5 text-muted">
-        <li>الصور: <span className="en" dir="ltr" lang="en">Wikimedia Commons contributors (Dietmar Rabich, Basile Morin, Jacek Halicki, Kreuzschnabel, Friedrich Haag, Nevit Dilmen, E bailey, Joe Ravi, W.carter, ADARSHluck, SKas, Petar Milošević), <a className="underline" href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noreferrer">CC BY-SA</a> · icons: Phosphor (MIT)</span></li>
+        <li>الصور: <span className="en" dir="ltr" lang="en">3D models from Poly Haven (CC0) · icons: Phosphor (MIT)</span></li>
         <li>قوائم الكلمات: <span className="en" dir="ltr" lang="en">NGSL / NAWL (Browne, Culligan &amp; Phillips), <a className="underline" href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noreferrer">CC BY-SA 4.0</a></span></li>
         <li>جمل الأمثلة: <span className="en" dir="ltr" lang="en"><a className="underline" href="https://tatoeba.org" target="_blank" rel="noreferrer">Tatoeba</a>, <a className="underline" href="https://creativecommons.org/licenses/by/2.0/fr/" target="_blank" rel="noreferrer">CC BY 2.0 FR</a></span></li>
       </ul>

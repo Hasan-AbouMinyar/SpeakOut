@@ -33,13 +33,13 @@ describe('art kit', () => {
     for (const n of SCENE_NAMES) expect(SCENES[n].label.length).toBeGreaterThan(0)
   })
 
-  it.each(SCENE_NAMES)('scene %s is a hidden decorative photo with a file in public/photos', name => {
+  it.each(SCENE_NAMES)('scene %s is a hidden cut-out object with a file in public/objects', name => {
     const h = html(createElement(Scene, { name, size: 200 }))
     expect(h).toContain('aria-hidden="true"')
     expect(h).toMatch(/class="deco/)
-    expect(h).toContain(`photos/${name}.webp`)
+    expect(h).toContain(`objects/${name}.webp`)
     expect(h).not.toMatch(/NaN|undefined|http/)
-    expect(existsSync(new URL(`../../public/photos/${name}.webp`, import.meta.url))).toBe(true)
+    expect(existsSync(new URL(`../../public/objects/${name}.webp`, import.meta.url))).toBe(true)
   })
 
   it('animations only exist under reduced-motion: no-preference', () => {
