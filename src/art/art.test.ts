@@ -19,37 +19,33 @@ describe('art kit', () => {
     expect(new Set(ALL_ILLO_KINDS).size).toBe(ALL_ILLO_KINDS.length)
   })
 
-  it.each(ALL_ILLO_KINDS)('picture %s is hidden decoration with a file in public/icons3d', kind => {
+  it.each(ALL_ILLO_KINDS)('picture %s is hidden one-colour decoration with a file in public/icons', kind => {
     const h = html(createElement(Illo, { kind, size: 40 }))
     expect(h).toContain('aria-hidden="true"')
-    expect(existsSync(new URL(`../../public/icons3d/${kind}.webp`, import.meta.url))).toBe(true)
+    expect(h).toContain(`icons/${kind}.svg`)
+    expect(h).toContain('var(--color-act)')
+    expect(existsSync(new URL(`../../public/icons/${kind}.svg`, import.meta.url))).toBe(true)
   })
 
-  it('has a scene for every screen and node, with 2–4 props', () => {
+  it('has a scene for every screen and node, each with a label', () => {
     for (const n of SCREENS) expect(SCENE_NAMES).toContain(n)
     for (const n of Object.values(NODE_SCENE)) expect(SCENE_NAMES).toContain(n)
-    for (const n of SCENE_NAMES) { const c = SCENES[n].p.length; expect(c).toBeGreaterThanOrEqual(2); expect(c).toBeLessThanOrEqual(4) }
+    for (const n of SCENE_NAMES) expect(SCENES[n].label.length).toBeGreaterThan(0)
   })
 
-  it.each(SCENE_NAMES)('scene %s is hidden decoration, themed by CSS vars, no NaN', name => {
+  it.each(SCENE_NAMES)('scene %s is a hidden decorative photo with a file in public/photos', name => {
     const h = html(createElement(Scene, { name, size: 200 }))
     expect(h).toContain('aria-hidden="true"')
     expect(h).toMatch(/class="deco/)
-    expect(h).toContain('var(--color-p-')
-    expect(h).not.toMatch(/NaN|undefined|url\(http/)
-    expect(h).toContain('icons3d/') // the props are the 3D pictures
+    expect(h).toContain(`photos/${name}.webp`)
+    expect(h).not.toMatch(/NaN|undefined|http/)
+    expect(existsSync(new URL(`../../public/photos/${name}.webp`, import.meta.url))).toBe(true)
   })
 
   it('animations only exist under reduced-motion: no-preference', () => {
     const css = readFileSync(new URL('./ArtStyle.tsx', import.meta.url), 'utf8')
     const before = css.split('prefers-reduced-motion: no-preference')[0]
     expect(before).not.toMatch(/animation:/)
-  })
-
-  it('finish confetti rotates by CSS (no transform attr that transform-origin would skew)', () => {
-    const h = html(createElement(Scene, { name: 'finish' }))
-    expect(h).toContain('class="art-c"')
-    expect(h).not.toMatch(/<rect[^>]*class="art-c"[^>]*transform="/)
   })
 
   it('hides the confetti rain under reduced motion', () => {

@@ -136,7 +136,7 @@ function GoalStep({ value, onPick }: { value: FirstRunGoal | null; onPick: (g: F
             className="fun-card press min-h-24 cursor-pointer pe-14 md:min-h-28" style={{ background: g.tone }}>
             <span className="block text-base font-bold md:text-lg">{g.ar}</span>
             <span className="block text-xs opacity-75">{g.sub}</span>
-            <span className="illo-pop"><Illo kind={g.illo} size={64} tilt={-6} /></span>
+            <span className="illo-pop"><Illo kind={g.illo} size={40} /></span>
           </button>
         ))}
       </div>

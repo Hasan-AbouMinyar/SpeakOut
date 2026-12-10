@@ -6,6 +6,8 @@ import { useEffect, useMemo, useRef, useState, type RefObject } from 'react'
 import { FACE_OF, MOOD_AR, bodyLoop, type Mood } from '../domain/companion/mood'
 import MimoBall, { GAZE, type MimoRig } from './MimoBall'
 import type { MouthFrame, Viseme } from '../lib/visemes'
+import { restFrame } from './faceArt'
+import type { Robot } from './robot3d'
 
 type Props = {
   mood: Mood
@@ -22,6 +24,22 @@ type Props = {
   /** Hold a fixed pose: no blinking, gaze, mouth or body motion. Also on automatically under [data-mic=open]. */
   still?: boolean
   className?: string
+}
+
+/** Ava's body colour in 3D (the same blue as public/robot/blue.webp). */
+const BODY_BLUE = '#1b3254'
+
+let webgl: boolean | undefined
+/** Once per page: a throwaway context, released at once (browsers allow only a few live ones). */
+function hasWebGL() {
+  if (webgl === undefined) {
+    try {
+      const gl = document.createElement('canvas').getContext('webgl2')
+      webgl = !!gl
+      gl?.getExtension('WEBGL_lose_context')?.loseContext()
+    } catch { webgl = false }
+  }
+  return webgl
 }
 
 const MOVE_CLASS = { hop: 'mimo-hop', wobble: 'mimo-wobble', tilt: 'mimo-tilt' } as const
@@ -59,6 +77,26 @@ export default function Companion({ mood, level, mouth: mouthOf, size, framing =
   levelRef.current = level
   const mouthRef = useRef(mouthOf)
   mouthRef.current = mouthOf
+  // The live 3D Ava (three.js, its own chunk). Until it is ready, or without WebGL, the static render shows.
+  const host = useRef<HTMLDivElement>(null)
+  const robot = useRef<Robot | null>(null)
+  const [live3d, setLive3d] = useState(false)
+  useEffect(() => {
+    let gone = false, made: Robot | null = null
+    if (!hasWebGL()) return
+    import('./robot3d').then(m => {
+      if (gone || !host.current) return
+      try { made = m.createRobot(BODY_BLUE, host.current.clientWidth || 200) } catch { return }
+      host.current.appendChild(made.canvas)
+      robot.current = made
+      made.draw(restFrame(FACE_OF[moodRef.current]))
+      setLive3d(true)
+    }).catch(() => {})
+    return () => { gone = true; robot.current = null; made?.canvas.remove(); made?.dispose() }
+  }, [])
+  useEffect(() => { robot.current?.setSize(host.current?.clientWidth || size) }, [size, live3d])
+  // Still: one fixed pose per mood (the frame loop is off).
+  useEffect(() => { if (still && live3d) robot.current?.draw(restFrame(FACE_OF[mood])) }, [still, mood, live3d])
 
   const rig = useMemo<MimoRig>(() => ({
     eye: (s, el) => { eyes.current[s] = el },
@@ -85,7 +123,9 @@ export default function Companion({ mood, level, mouth: mouthOf, size, framing =
   useEffect(() => {
     const parts = () => [...eyes.current, ...pupils.current, mouth.current]
     // Still: drop every live transform; the drawing's own rest pose (gaze from the mood) shows.
+    let lipsNow: Viseme | null = null, lipY = 1
     const showLips = (v: Viseme | null, scale = 1) => {
+      lipsNow = v; lipY = scale
       if (mouth.current) mouth.current.style.display = v ? 'none' : ''
       for (const [k, el] of Object.entries(lips.current)) {
         if (!el) continue
@@ -155,6 +195,7 @@ export default function Companion({ mood, level, mouth: mouthOf, size, framing =
           mouth.current.style.transform = `scaleY(${(1 + open * 1.4).toFixed(3)})`
         } else if (mouth.current.style.transform) { mouth.current.style.transform = ''; open = 0 }
       }
+      robot.current?.draw({ spec: FACE_OF[m], gx, gy, eyeY: blinkT >= 0 ? 0.08 : 1, lips: lipsNow, lipY })
     }
     const kick = () => { if (!raf && alive) { last = performance.now(); raf = requestAnimationFrame(tick) } }
     kick()
@@ -175,7 +216,10 @@ export default function Companion({ mood, level, mouth: mouthOf, size, framing =
           <div ref={bob} className="absolute inset-0">
             <div className={`absolute inset-0 ${loop}`}>
               <MimoBall face={mood} size={body} label={null} ground={false} rig={rig}
-                style={{ position: 'absolute', inset: 0, filter: `drop-shadow(0 .6em 1em ${glow})` }} />
+                style={{ position: 'absolute', inset: 0, filter: `drop-shadow(0 .6em 1em ${glow})`, opacity: live3d ? 0 : 1 }} />
+              {/* the live 3D Ava over the same spot; drag to turn her */}
+              <div ref={host} className="absolute inset-0 transition-opacity duration-300"
+                style={{ opacity: live3d ? 1 : 0, filter: `drop-shadow(0 .6em 1em ${glow})` }} />
             </div>
           </div>
         </div>

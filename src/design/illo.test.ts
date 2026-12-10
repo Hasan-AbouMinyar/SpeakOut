@@ -15,12 +15,12 @@ describe('Illo stickers', () => {
     expect(readFileSync(new URL('../Illo.tsx', import.meta.url), 'utf8')).toMatch(/\(38 kinds\)/)
   })
 
-  it.each(ILLO_KINDS)('%s renders as hidden decoration with its own 3D picture', kind => {
+  it.each(ILLO_KINDS)('%s renders as hidden one-colour decoration with its own icon', kind => {
     const html = renderToStaticMarkup(createElement(Illo, { kind, size: 40 }))
     expect(html).toContain('aria-hidden="true"')
     expect(html).toMatch(/class="deco ?/)
-    expect(html).toContain(`icons3d/${kind}.webp`)
-    expect(existsSync(new URL(`../../public/icons3d/${kind}.webp`, import.meta.url))).toBe(true)
+    expect(html).toContain(`icons/${kind}.svg`)
+    expect(existsSync(new URL(`../../public/icons/${kind}.svg`, import.meta.url))).toBe(true)
   })
 
   it('maps every skill to an existing sticker', () => {

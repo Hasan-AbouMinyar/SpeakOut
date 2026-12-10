@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-12-10 — Ava in live 3D, real photos, one-colour icons
+
+- Ava is now a real 3D model in the page (three.js, loaded on its own after the first screen): drag her to turn her
+  all the way round; she comes back to face you. Her face, expressions and lip shapes are painted live on her screen
+  glass (`src/companion/robot3d.ts`; the shapes are shared with the static picture in `src/companion/faceArt.ts`).
+  Without WebGL the static render shows, as before.
+- The big pictures are real photographs (Wikimedia Commons, credits in `docs/licenses.md` and Settings › About).
+- The small pictures are Phosphor line icons (MIT) in the one accent colour, instead of the colourful 3D emoji.
+
 ## 2026-12-10 — SpeakOut, Ava in 3D, a calmer look
 
 - The app is **SpeakOut**; the companion is **Ava (إيفا)** everywhere (she reads with the Ava neural voice).

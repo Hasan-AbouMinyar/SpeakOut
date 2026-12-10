@@ -24,7 +24,29 @@ added by a person **after** reading the licence wording at the source. `ngsl` an
 
 ## Pictures and the companion
 
-- `public/icons3d/*.webp` — **Microsoft Fluent Emoji** (3D style), © Microsoft Corporation, **MIT License**
-  (https://github.com/microsoft/fluentui-emoji). Resized to 160 px and converted to WebP.
-- `public/robot/*.webp` — Ava, rendered for this app from a procedural three.js model (`scripts/robot/`).
-  three.js © three.js authors, MIT; it is only used to re-render, not shipped.
+- `public/icons/*.svg` — **Phosphor Icons** (duotone weight), © Phosphor Icons, **MIT License**
+  (https://phosphoricons.com, npm `@phosphor-icons/core`). Copied by `scripts/icons.mjs`; drawn in one colour by CSS.
+- `public/robot/*.webp` and the live 3D Ava (`src/companion/robot3d.ts`) — built for this app from a procedural
+  three.js model. three.js © three.js authors, **MIT** (shipped in a lazy chunk).
+- `public/photos/*.webp` — photographs from **Wikimedia Commons**, cropped to 16:10, slightly desaturated and
+  converted to WebP (changes made). Each keeps its own licence; the CC BY-SA ones require this credit, shown here
+  and in Settings › About. Adapted copies of CC BY-SA photos are shared under the same licence.
+
+| scene | photo | author | licence |
+|---|---|---|---|
+| `today` | [Cup of coffee (Serbian cuisine, Grand kava).jpg](https://commons.wikimedia.org/wiki/File:Cup_of_coffee_(Serbian_cuisine,_Grand_kava).jpg) | Petar Milošević | CC BY-SA 4.0 |
+| `think` | [Lamp with lit incandescent light bulb and black background.jpg](https://commons.wikimedia.org/wiki/File:Lamp_with_lit_incandescent_light_bulb_and_black_background.jpg) | Basile Morin | CC BY-SA 4.0 |
+| `listenTry` | [2023 Słuchawki Sennheiser HD 540.jpg](https://commons.wikimedia.org/wiki/File:2023_S%C5%82uchawki_Sennheiser_HD_540.jpg) | Jacek Halicki | CC BY-SA 4.0 |
+| `speak` | [XLR-microphone.jpg](https://commons.wikimedia.org/wiki/File:XLR-microphone.jpg) | Kreuzschnabel | CC BY-SA 3.0 |
+| `takeAway` | [Spiralbinderücken -- 2022 -- 9722.jpg](https://commons.wikimedia.org/wiki/File:Spiralbinder%C3%BCcken_--_2022_--_9722.jpg) | Dietmar Rabich | CC BY-SA 4.0 |
+| `talk` | [Gray espresso cup with amaretto.jpg](https://commons.wikimedia.org/wiki/File:Gray_espresso_cup_with_amaretto.jpg) | Friedrich Haag | CC BY-SA 4.0 |
+| `listenRead` | [Book 06490 20040730160049 L.jpg](https://commons.wikimedia.org/wiki/File:Book_06490_20040730160049_L.jpg) | Nevit Dilmen | CC BY-SA 3.0 |
+| `sounds` | [Shure SM57 microphone.jpg](https://commons.wikimedia.org/wiki/File:Shure_SM57_microphone.jpg) | E bailey | CC BY-SA 4.0 |
+| `map` | [Fernão Vaz Dourado 1575-1.jpg](https://commons.wikimedia.org/wiki/File:Fern%C3%A3o_Vaz_Dourado_1575-1.jpg) | Alvesgaspar | Public domain |
+| `review` | [Spiralbinderücken -- 2022 -- 9739.jpg](https://commons.wikimedia.org/wiki/File:Spiralbinder%C3%BCcken_--_2022_--_9739.jpg) | Dietmar Rabich | CC BY-SA 4.0 |
+| `welcome` | [Washington Dulles International Airport at Dusk.jpg](https://commons.wikimedia.org/wiki/File:Washington_Dulles_International_Airport_at_Dusk.jpg) | Joe Ravi (Shutterstock iStock Dreamstime) | CC BY-SA 3.0 |
+| `empty` | [Peace lily - 2.jpg](https://commons.wikimedia.org/wiki/File:Peace_lily_-_2.jpg) | W.carter | CC BY-SA 4.0 |
+| `rest` | [Makalali Game Reserve (ZA), Mond -- 2024 -- 1818.jpg](https://commons.wikimedia.org/wiki/File:Makalali_Game_Reserve_(ZA),_Mond_--_2024_--_1818.jpg) | Dietmar Rabich | CC BY-SA 4.0 |
+| `offline` | [Cirrus uncinus clouds in the morning sky.jpg](https://commons.wikimedia.org/wiki/File:Cirrus_uncinus_clouds_in_the_morning_sky.jpg) | ADARSHluck | CC BY-SA 4.0 |
+| `error` | [Dülmen, Leuste, Bäume im Nebel -- 2020 -- 5042 (bw).jpg](https://commons.wikimedia.org/wiki/File:D%C3%BClmen,_Leuste,_B%C3%A4ume_im_Nebel_--_2020_--_5042_(bw).jpg) | Dietmar Rabich | CC BY-SA 4.0 |
+| `finish` | [Peak Sakharny Pseashkho.JPG](https://commons.wikimedia.org/wiki/File:Peak_Sakharny_Pseashkho.JPG) | SKas | CC BY-SA 4.0 |

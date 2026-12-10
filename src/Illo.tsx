@@ -1,5 +1,6 @@
-// Pictures for the screens (38 kinds): Microsoft Fluent Emoji 3D renders (MIT, docs/licenses.md), one small WebP each
-// in public/icons3d/. Decoration only: aria-hidden, class `.deco` (paused while the mic is open), never on the English line.
+// Small pictures for the screens (38 kinds): Phosphor Icons, duotone (MIT, docs/licenses.md), one SVG each in
+// public/icons/ (scripts/icons.mjs copies them). Drawn in one colour, the accent, through a CSS mask, so they are
+// calm and follow the theme. Big pictures are photos (art/scenes). Decoration only: aria-hidden, class `.deco`.
 // Skill → picture is fixed everywhere: see SKILL_STICKER.
 const NAMES = {
   suitcase: 'Luggage', coffee: 'Hot beverage', plane: 'Airplane', headphones: 'Headphone', mic: 'Studio microphone',
@@ -33,20 +34,17 @@ export const SKILL_STICKER = {
   memory: { kind: 'brain', bg: 'bg-p-blue' },
 } as const satisfies Record<string, { kind: IlloKind; bg: string }>
 
-/** URL of a picture (served from public/, so it is not in the JS bundle). */
-export const illoSrc = (kind: IlloKind) => `${import.meta.env.BASE_URL}icons3d/${ALL[kind] ? kind : 'star'}.webp`
+/** URL of a picture's SVG (served from public/, so it is not in the JS bundle). */
+export const illoSrc = (kind: IlloKind) => `${import.meta.env.BASE_URL}icons/${ALL[kind] ? kind : 'star'}.svg`
 /** English name of a picture (dev galleries, tooling). */
 export const illoName = (kind: IlloKind) => ALL[kind] ?? ALL.star
 
 // `tilt` is accepted for old callers and ignored: the formal theme keeps pictures upright.
-export function Illo({ kind, size = 92, className = '' }: { kind: IlloKind; size?: number; tilt?: number; className?: string }) {
+// color: any CSS colour; the accent by default.
+export function Illo({ kind, size = 92, className = '', color = 'var(--color-act)' }: { kind: IlloKind; size?: number; tilt?: number; className?: string; color?: string }) {
+  const mask = `url("${illoSrc(kind)}") center / contain no-repeat`
   return (
-    <img src={illoSrc(kind)} width={size} height={size} alt="" aria-hidden="true" draggable={false} decoding="async" loading="lazy"
-      className={`deco ${className}`} style={{ display: 'block', width: size, height: size, objectFit: 'contain', filter: 'drop-shadow(0 6px 10px rgb(15 23 42 / .14))' }} />
+    <span aria-hidden="true" data-illo={kind} className={`deco ${className}`}
+      style={{ display: 'block', flex: 'none', width: size, height: size, background: color, mask, WebkitMask: mask }} />
   )
-}
-
-/** The same picture inside a bigger SVG (art/scenes). Centre (x, y), width `size`. */
-export function IlloG({ kind, x, y, size }: { kind: IlloKind; x: number; y: number; size: number; tilt?: number }) {
-  return <image href={illoSrc(kind)} x={x - size / 2} y={y - size / 2} width={size} height={size} preserveAspectRatio="xMidYMid meet" />
 }
