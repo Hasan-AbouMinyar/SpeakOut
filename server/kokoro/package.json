@@ -1,0 +1,9 @@
+{
+  "name": "run-kokoro",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "description": "Optional Kokoro-82M TTS fallback, a separate Node process (5E, docs/plan/trials.md). Off unless TTS_KOKORO_FALLBACK=1.",
+  "scripts": { "start": "node index.mjs" },
+  "dependencies": { "kokoro-js": "1.2.1" }
+}

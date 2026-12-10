@@ -1,0 +1,253 @@
+@import "tailwindcss";
+
+/* Short screens (≤640px tall, e.g. 360×640 or a phone on its side): drop stickers first, then shrink Mimo,
+   never the English line. Use as `short:hidden`, `short:size-14` … */
+@custom-variant short (@media (max-height: 640px));
+
+@theme {
+  /* Lingo: periwinkle primary, orange accent, deep-navy ink on a soft blue-white desk, pastel cards,
+     Mimo the blob mascot. Every text pair passes WCAG AA in both modes: src/design/contrast.test.ts checks it. */
+  --color-paper: #f5f7fe;   /* the desk (page) */
+  --color-sheet: #ffffff;   /* sheets (cards) */
+  --color-card: #f3f5fc;    /* a soft fill inside a sheet */
+  --color-ink: #0e1230;
+  --color-muted: #586083;
+  --color-line: #e7eaf5;
+  --color-act: #4560e8;     /* primary: links, selected, progress, icons */
+  --color-on-act: #ffffff;
+  --color-act-soft: #eef1ff;
+  --color-cta: #4a63ee;     /* the one main button per screen: periwinkle pill with a glow */
+  --color-on-cta: #ffffff;
+  --color-accent: #ff8a3d;  /* orange: the current stop only. NEVER text (2.3:1) */
+  --color-listen: #7650e6;  /* everything you can hear is violet */
+  --color-hit: #0f7643;   /* hit / miss / ambush pass AA on white, the page, and their own 10% wash */
+  --color-miss: #bd3036;
+  --color-ambush: #955800;
+  --color-hero-a: #4f68ef;  /* small white text sits on the top half of .hero; hero-b passes for large text only */
+  --color-hero-b: #7489f4;
+  /* Verdict tints (AnswerFooter, result cards): a soft fill + its own text colour. hit · again ("one more time") · miss.
+     Always with an icon + words, never colour alone. Values live in :root so dark mode can swap them. */
+  --color-tint-hit: var(--tint-hit); --color-on-tint-hit: var(--on-tint-hit);
+  --color-tint-again: var(--tint-again); --color-on-tint-again: var(--on-tint-again);
+  --color-tint-miss: var(--tint-miss); --color-on-tint-miss: var(--on-tint-miss);
+  --color-on-hero: #ffffff;
+  /* MicOrb rings (never text): peach = a round's timer, lilac = the thinking arc before you speak. */
+  --color-timer: #f28a4b;
+  --color-think: #a98bff;
+  /* pastel surfaces */
+  --color-p-blue: #dce6ff; --color-p-pink: #ffe0ec; --color-p-yellow: #fff1b8; --color-p-mint: #d4f5e4;
+  --color-p-lilac: #e8deff; --color-p-peach: #ffe3d1; --color-p-sky: #d6f0ff; --color-p-lime: #f1ffc2;
+  --font-ar: "Readex Pro", "IBM Plex Sans Arabic", "Tajawal", sans-serif;
+  --font-en: "Inter", "Readex Pro", ui-sans-serif, system-ui, sans-serif;
+  --font-fun: "Outfit", "Readex Pro", ui-rounded, system-ui, sans-serif;
+  --ease-out: cubic-bezier(.22, 1, .36, 1);
+  --ease-spring: cubic-bezier(.34, 1.56, .64, 1);
+}
+
+:root {
+  --desk-shadow: 0 1px 2px rgb(30 45 140 / .05), 0 8px 20px rgb(30 45 140 / .08);
+  --glow: 0 10px 24px rgb(74 99 238 / .32);
+  --float-shadow: 0 12px 30px rgb(14 18 48 / .16);
+  /* Deprecated: same navy in both modes, so it fails on dark pastels. Text on a pastel uses --color-ink. Do not use for new text. */
+  --pastel-ink: #0e1230;
+  --tint-hit: #e6f6ee; --on-tint-hit: #0f6e40;
+  --tint-again: #fff4cc; --on-tint-again: #7a4b00;
+  --tint-miss: #fdecee; --on-tint-miss: #b0262c;
+}
+
+/* Dark follows the device: deep navy, lighter surfaces for depth, softer pastels. */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-paper: #0c1029;
+    --color-sheet: #161c3f;
+    --color-card: #1f2752;
+    --color-ink: #eef1ff;
+    --color-muted: #a5aecb;
+    --color-line: #2a3462;
+    --color-act: #8ea0ff;
+    --color-on-act: #0c1029;
+    --color-act-soft: #232c62;
+    --color-cta: #5069ee;
+    --color-on-cta: #ffffff;
+    --color-listen: #b4a0ff;
+    --color-hit: #5fd08e;
+    --color-miss: #ff8a7a;
+    --color-ambush: #f2b84b;
+    --color-hero-a: #3a52dc;
+    --color-hero-b: #6075ee;
+    --color-timer: #ffa877;
+    --color-think: #c3b0ff;
+    --color-p-blue: #26315f; --color-p-pink: #46263a; --color-p-yellow: #433b1f; --color-p-mint: #1d4036;
+    --color-p-lilac: #362b5c; --color-p-peach: #47301f; --color-p-sky: #1d3b52; --color-p-lime: #39441c;
+    --desk-shadow: 0 0 0 1px rgb(255 255 255 / .05);
+    --glow: 0 10px 24px rgb(74 99 238 / .35);
+    --float-shadow: 0 12px 30px rgb(0 0 0 / .4);
+    --tint-hit: #1d4036; --on-tint-hit: #7fe0a8;
+    --tint-again: #433b1f; --on-tint-again: #f2c66b;
+    --tint-miss: #46263a; --on-tint-miss: #ff9c90;
+    color-scheme: dark;
+  }
+}
+
+html, body, #root { min-height: 100%; }
+body {
+  background:
+    radial-gradient(900px 520px at 15% -10%, color-mix(in srgb, var(--color-p-blue) 90%, transparent) 0%, transparent 70%),
+    radial-gradient(700px 480px at 110% 40%, color-mix(in srgb, var(--color-p-lilac) 55%, transparent) 0%, transparent 70%),
+    var(--color-paper) fixed;
+  color: var(--color-ink);
+  font-family: var(--font-ar);
+  line-height: 1.65;
+  letter-spacing: normal;
+  -webkit-font-smoothing: antialiased;
+}
+::selection { background: color-mix(in srgb, var(--color-act) 22%, transparent); }
+html { accent-color: var(--color-act); caret-color: var(--color-act); scrollbar-color: color-mix(in srgb, var(--color-act) 30%, transparent) transparent; }
+input, textarea, select { background: var(--color-sheet); color: var(--color-ink); }
+::placeholder { color: var(--color-muted); opacity: 1; }
+
+/* English practice text: Latin only, so tight tracking is safe here. */
+span.en { display: inline-block; }
+.en { font-family: var(--font-en); direction: ltr; unicode-bidi: isolate; text-align: left; }
+.en-display { font-family: var(--font-fun); letter-spacing: -0.02em; line-height: 1.2; }
+/* Big playful headings (Outfit for Latin, Readex Pro carries the Arabic, never tracked). */
+.fun { font-family: var(--font-fun); font-weight: 800; }
+.num { font-family: var(--font-fun); font-variant-numeric: tabular-nums; direction: ltr; unicode-bidi: isolate; }
+
+/* ---------- Motion ----------
+   Purpose only: orientation (screens arrive), feedback (right / wrong), continuity (sheets). */
+
+/* A screen or step arriving: rises 8px and comes into focus. */
+@keyframes enter { from { opacity: 0; transform: translateY(8px); filter: blur(4px) } to { opacity: 1; transform: none; filter: blur(0) } }
+.enter { animation: enter .42s var(--ease-out) both; }
+.pop { animation: enter .32s var(--ease-out) both; }
+/* Lists arrive one after another; set --i on each child. */
+.stagger > * { animation: enter .4s var(--ease-out) both; animation-delay: calc(var(--i, 0) * 60ms); }
+
+/* Something earned (weapon reveal, phrase graduated): a small spring. */
+@keyframes earn { 0% { opacity: 0; transform: scale(.92) } 100% { opacity: 1; transform: scale(1) } }
+.earn { animation: earn .45s var(--ease-spring) both; }
+
+/* A line passed: a green ring breathes out once. */
+@keyframes ring { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--color-hit) 35%, transparent) } 100% { box-shadow: 0 0 0 18px transparent } }
+.ring-ok { animation: ring .6s var(--ease-out); border-radius: 1rem; }
+
+/* Wrong: a short, small shake (twice, 6px). */
+@keyframes shake { 0%,100% { transform: translateX(0) } 25% { transform: translateX(-6px) } 75% { transform: translateX(6px) } }
+.shake { animation: shake .28s ease-in-out 2; }
+
+/* Typing: a typed letter lands (drops 3px into place); a wrong one shivers once. */
+@keyframes key-in { from { transform: translateY(-3px); opacity: .55 } to { transform: none; opacity: 1 } }
+.key-in { animation: key-in .12s var(--ease-out) both; }
+@keyframes key-wrong { 0%,100% { transform: translateX(0) } 30% { transform: translateX(-3px) } 70% { transform: translateX(3px) } }
+.key-wrong { animation: key-wrong .16s ease-in-out; }
+@keyframes chip-in { from { opacity: 0; transform: translateY(4px) scale(.96) } to { opacity: 1; transform: none } }
+.chip-in { animation: chip-in .2s var(--ease-out) both; }
+
+/* LessonBar: a segment fills (400ms); the first one is full on arrival (goal gradient). */
+.seg { background: linear-gradient(90deg, color-mix(in srgb, var(--color-act) 70%, white), var(--color-act)); transition: width .4s var(--ease-out); }
+@keyframes seg-in { from { width: 0 } }
+.seg-in { animation: seg-in .4s var(--ease-out) both; }
+@keyframes seg-flash { from { box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--color-sheet) 80%, transparent) } to { box-shadow: inset 0 0 0 2px transparent } }
+
+/* AnswerFooter slides up over the action zone (180ms). */
+@keyframes answer-in { from { transform: translateY(100%); opacity: .6 } to { transform: none; opacity: 1 } }
+.answer-in { animation: answer-in .18s var(--ease-out) both; }
+
+/* A review card turns (320ms); reduced motion: a cross-fade. */
+@keyframes flip-in { from { transform: perspective(900px) rotateY(-90deg); opacity: .4 } to { transform: none; opacity: 1 } }
+.flip-in { animation: flip-in .32s var(--ease-out) both; backface-visibility: hidden; }
+
+/* A reward sticker pops (spring 400ms, delayed); reduced motion: a frame pulse. */
+@keyframes reward-pop { 0% { opacity: 0; transform: scale(.4) rotate(-14deg) } 100% { opacity: 1; transform: scale(1) rotate(-8deg) } }
+.reward-pop { animation: reward-pop .4s var(--ease-spring) .15s both; }
+
+/* Bottom sheet */
+@keyframes sheet-in { from { transform: translateY(100%) } to { transform: none } }
+@keyframes fade-in { from { opacity: 0 } to { opacity: 1 } }
+.sheet { animation: sheet-in .38s var(--ease-out) both; }
+.backdrop { animation: fade-in .25s ease-out both; }
+
+/* The word being read aloud right now. */
+.reading { background: color-mix(in srgb, var(--color-listen) 13%, transparent); color: var(--color-listen); border-radius: .35em; box-shadow: 0 0 0 .12em color-mix(in srgb, var(--color-listen) 13%, transparent); }
+.word { transition: color .18s ease-out, background-color .18s ease-out; border-radius: .35em; }
+.tappable { cursor: pointer; }
+.tappable:hover { background: color-mix(in srgb, var(--color-ink) 6%, transparent); }
+
+/* Recording: a static red dot with a soft halo, no looping pulse. */
+.mic-live { box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-miss) 18%, transparent); }
+
+/* Keyboard focus: always visible, never on mouse click. */
+:focus-visible { outline: 2px solid var(--color-act); outline-offset: 2px; border-radius: .4em; }
+.word:focus-visible { outline-offset: 1px; background: color-mix(in srgb, var(--color-act) 9%, transparent); }
+
+/* Buttons press in. */
+.press { transition: transform .12s var(--ease-out), opacity .15s, background-color .15s; }
+.press:active:not(:disabled) { transform: scale(.96); }
+
+/* While the mic is open the learner's attention is on speaking: decoration holds still
+   (only the input halo and Noor's voice rings may move). Set data-mic="open" on the task screen. */
+[data-mic=open] .deco, [data-mic=open] .deco * { animation-play-state: paused !important; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto !important; }
+  *, *::before, *::after { animation-duration: 1ms !important; animation-delay: 0ms !important; transition-duration: 1ms !important; }
+  /* Each move keeps its meaning without the motion (ADR-013, 08 §5). */
+  .shake { animation: none !important; outline: 2px solid var(--color-miss); outline-offset: 2px; border-radius: 1rem; }
+  .ring-ok { animation: none !important; outline: 2px solid var(--color-hit); outline-offset: 2px; }
+  .earn, .pop, .enter, .stagger > * { animation-name: fade-in !important; }
+  .answer-in { animation: none !important; }
+  .seg-in { animation: seg-flash .6s ease-out both !important; }
+  .flip-in { animation: fade-in .2s ease-out both !important; }
+  .reward-pop { animation: none !important; transform: rotate(-8deg); outline: 3px solid var(--color-act); outline-offset: 4px; border-radius: 50%; }
+}
+
+/* ---------- Sheets ---------- */
+@layer components {
+  .desk { background: var(--color-sheet); box-shadow: var(--desk-shadow); border-radius: 1.75rem; }
+  /* The blue stage (hero card, the call): periwinkle fading light toward the bottom. */
+  .hero { background: radial-gradient(90% 70% at 80% 0%, rgb(255 255 255 / .22), transparent 60%), linear-gradient(180deg, var(--color-hero-a) 0%, var(--color-hero-b) 100%); color: var(--color-on-hero); border-radius: 1.75rem; }
+  /* Progress: a rounded tube on a pale primary track. */
+  .bar { height: .625rem; border-radius: 999px; background: var(--color-act-soft); overflow: hidden; }
+  .bar > i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, color-mix(in srgb, var(--color-act) 70%, white), var(--color-act)); transition: width .5s var(--ease-out); }
+  /* Pastel cards with an illustration popping out of the corner. */
+  .fun-card { position: relative; border-radius: 1.75rem; padding: 1rem; overflow: hidden; color: var(--color-ink); text-align: start;
+    transition: transform .3s var(--ease-spring), box-shadow .3s var(--ease-out); }
+  .fun-card:hover:not(:disabled) { transform: translateY(-3px) rotate(-.6deg); box-shadow: 0 14px 30px rgb(30 45 140 / .14); }
+  .fun-card:active:not(:disabled) { transform: scale(.98); }
+  .fun-card .illo-pop { position: absolute; inset-inline-end: -10px; bottom: -12px; transition: transform .45s var(--ease-spring); pointer-events: none; }
+  .fun-card:hover .illo-pop { transform: rotate(-8deg) scale(1.06); }
+  .sticker { display: inline-flex; vertical-align: middle; transform: rotate(-8deg); }
+  .sticker.r { transform: rotate(7deg); }
+  /* The main button: a pill with a soft glow. */
+  .btn-glow { box-shadow: var(--glow); }
+  .btn-glow:hover:not(:disabled) { transform: translateY(-1px); }
+}
+
+/* ---------- Mimo (the companion): scales with font-size, size = 10em ----------
+   Body colour = three stops (light → mid → deep) + a shade and a glow (rgb triplets). Noor is always the default blue;
+   the other colours are for roleplay characters only: .mimo--pink | yellow | mint | orange | lilac. */
+.mimo { position: relative; width: 10em; height: 10em; flex: none;
+  --mimo-a: #b7c4ff; --mimo-b: #8196f8; --mimo-c: #5a73f2; --mimo-shade: 40 55 190; --mimo-glow: 74 99 238; }
+.mimo--pink { --mimo-a: #ffc7dc; --mimo-b: #ff8fb8; --mimo-c: #f0569a; --mimo-shade: 170 30 95; --mimo-glow: 240 86 154; }
+.mimo--yellow { --mimo-a: #ffe9a3; --mimo-b: #ffd45c; --mimo-c: #f5a524; --mimo-shade: 160 100 10; --mimo-glow: 245 165 36; }
+.mimo--mint { --mimo-a: #bff2d8; --mimo-b: #6fdca5; --mimo-c: #1fa463; --mimo-shade: 10 100 55; --mimo-glow: 31 164 99; }
+.mimo--orange { --mimo-a: #ffd2b3; --mimo-b: #ffa56b; --mimo-c: #e06a1b; --mimo-shade: 170 75 15; --mimo-glow: 255 138 61; }
+.mimo--lilac { --mimo-a: #dccfff; --mimo-b: #b193ff; --mimo-c: #8a63f2; --mimo-shade: 85 45 180; --mimo-glow: 138 99 242; }
+.mimo-shadow { position: absolute; left: 20%; right: 20%; bottom: 0; height: 6%; border-radius: 50%; background: rgb(40 55 170 / .22); filter: blur(.25em); }
+@keyframes mimo-float { 50% { transform: translateY(-.35em) } }
+@keyframes mimo-hop { 0%,100% { transform: none } 40% { transform: translateY(-.9em) scale(1.04, .96) } 70% { transform: translateY(0) scale(.97, 1.03) } }
+@keyframes mimo-nod { 0%,100% { transform: none } 50% { transform: translateY(.18em) rotate(-2deg) } }
+@keyframes mimo-wobble { 0%,100% { transform: none } 30% { transform: rotate(-4deg) } 70% { transform: rotate(3deg) } }
+.mimo-float { animation: mimo-float 4s ease-in-out infinite; }
+.mimo-hop { animation: mimo-hop .6s var(--ease-spring) 1; }
+.mimo-nod { animation: mimo-nod 1.2s ease-in-out infinite; }
+.mimo-wobble { animation: mimo-wobble .5s ease-in-out 1; }
+@media (prefers-reduced-motion: reduce) { .mimo-float, .mimo-hop, .mimo-nod, .mimo-wobble { animation: none; } }
+
+/* The plan as a line of stops. */
+.stops { position: relative; }
+.stops::before { content: ""; position: absolute; inset-inline: 1.25rem; top: 1.25rem; height: 2px; background: var(--color-line); }
+
+.no-bar { scrollbar-width: none; }
+.no-bar::-webkit-scrollbar { display: none; }
