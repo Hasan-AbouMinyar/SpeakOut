@@ -165,7 +165,7 @@ export default function TypeLine({ text, ar, gloss, showAr, onWord, onDone }: {
       <input {...field.props} aria-label="اكتب السطر"
         className="pointer-events-none absolute start-0 top-0 size-px text-base opacity-0"
         onFocus={() => setFocused(true)} onBlur={() => setFocused(false)} />
-      <div ref={box} className="en en-display relative text-[2.6rem] font-semibold leading-[1.45] md:text-[3.4rem]" dir="ltr">
+      <div ref={box} className="en en-display relative text-[2.6rem] font-semibold leading-[1.45] md:text-[clamp(2.2rem,6.5vh,3.4rem)]" dir="ltr">
         {/* the gliding caret */}
         {pos < text.length && (
           <span aria-hidden className="pointer-events-none absolute left-0 top-0 h-[3px] rounded-full bg-ink transition-[transform,width] duration-100 ease-out"
@@ -209,7 +209,7 @@ export default function TypeLine({ text, ar, gloss, showAr, onWord, onDone }: {
 
       {showAr && <p className="mt-6 text-xl text-muted" dir="rtl">{ar}</p>}
 
-      <div className="mt-8 flex min-h-12 flex-wrap items-center gap-3">
+      <div className="mt-6 flex min-h-12 flex-wrap items-center gap-3">
         {!focused && pos < text.length && (
           <button onClick={e => { e.stopPropagation(); focusField() }}
             className="press flex min-h-11 cursor-pointer items-center rounded-full bg-act px-4 text-sm font-semibold text-on-act md:hidden">
@@ -221,18 +221,17 @@ export default function TypeLine({ text, ar, gloss, showAr, onWord, onDone }: {
             عالق؟ <span className="md:hidden">اضغط هنا</span><span className="hidden md:inline">اضغط <kbd className="en rounded border border-ambush/30 px-1.5">Tab</kbd></span> يكتب لك الحرف وينطق الكلمة
           </button>
         )}
-      </div>
-
-      {/* Live stats, like a typing test */}
-      {/* Phones: in the flow under the line (a fixed bar would sit on the skip/next buttons); laptop: floating. */}
-      <div className="mt-4 flex items-center md:fixed md:bottom-6 md:left-1/2 md:z-20 md:mt-0 md:-translate-x-1/2 gap-4 rounded-[.875rem] border border-line bg-sheet px-4 py-2 text-sm shadow-[0_4px_20px_rgb(0_0_0/0.06)]">
-        <span className="num"><b className="text-ink">{wpm}</b> <span className="text-xs text-muted">WPM</span></span>
-        <span className="h-4 w-px bg-line" />
-        <span className="num"><b className={acc >= 95 ? 'text-hit' : acc >= 85 ? 'text-ink' : 'text-miss'}>{acc}%</b> <span className="text-xs text-muted">ACC</span></span>
-        {combo >= 2 && (<><span className="h-4 w-px bg-line" /><span key={combo} className="num earn text-hit"><b>×{combo}</b> <span className="text-xs">combo</span></span></>)}
-      </div>
-      <div className="fixed bottom-6 right-6 z-20 hidden items-center gap-2 rounded-[.875rem] border border-line bg-sheet px-3 py-2 text-xs text-muted md:flex">
-        اضغط <kbd className="en rounded border border-line px-1.5 text-ink">\</kbd> للاستماع
+        {/* Live stats, like a typing test: in this row on every size. (Fixed to the viewport they sat on the
+            screen's own bottom button «السطر الجاي» on the laptop; a row of their own pushed it off the sheet.) */}
+        <div className="flex items-center gap-4 rounded-[.875rem] border border-line bg-sheet px-4 py-2 text-sm shadow-[0_4px_20px_rgb(0_0_0/0.06)]">
+          <span className="num"><b className="text-ink">{wpm}</b> <span className="text-xs text-muted">WPM</span></span>
+          <span className="h-4 w-px bg-line" />
+          <span className="num"><b className={acc >= 95 ? 'text-hit' : acc >= 85 ? 'text-ink' : 'text-miss'}>{acc}%</b> <span className="text-xs text-muted">ACC</span></span>
+          {combo >= 2 && (<><span className="h-4 w-px bg-line" /><span key={combo} className="num earn text-hit"><b>×{combo}</b> <span className="text-xs">combo</span></span></>)}
+        </div>
+        <div className="hidden items-center gap-2 rounded-[.875rem] border border-line bg-sheet px-3 py-2 text-xs text-muted md:flex">
+          اضغط <kbd className="en rounded border border-line px-1.5 text-ink">\</kbd> للاستماع
+        </div>
       </div>
     </div>
   )

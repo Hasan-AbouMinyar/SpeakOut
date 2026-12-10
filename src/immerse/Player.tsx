@@ -62,6 +62,14 @@ export default function Player({ item, src, story, state, level, onBack, onNext 
   const [pencil, setPencil] = useState<'type' | 'dict'>(() => pencilDefault(level))
   const [step, setStep] = useState<0 | 1 | 2>(0)
   const [tried, setTried] = useState(false)
+  // The line's own box (laptop: it scrolls when the line is taller than the room). Once the result panel opens
+  // under it, show the end of the line and its stats instead of leaving them below the fold.
+  const lineBox = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    if (!tried) return
+    const t = setTimeout(() => lineBox.current?.scrollTo({ top: lineBox.current.scrollHeight, behavior: 'smooth' }), 60)
+    return () => clearTimeout(t)
+  }, [tried])
   const [askedAr, setAskedAr] = useState(false)
   const [say, setSay] = useState<SayResult | null>(null)
   const [attempt, setAttempt] = useState(0)
@@ -340,8 +348,10 @@ export default function Player({ item, src, story, state, level, onBack, onNext 
                 and the section scrolls, instead of the line spilling over them. my-auto centres only when there is room. */}
             {stage === 'line' && l && (
               <div className="flex flex-1 flex-col md:min-h-0">
+                {/* Laptop: a line taller than the room left scrolls inside its own box, so the bottom panel
+                    («المعنى» · «السطر الجاي») never lies on top of it. */}
                 {mode === 'say' && (
-                  <div className="flex flex-1 flex-col md:min-h-0">
+                  <div ref={lineBox} className="flex flex-1 flex-col md:min-h-0 md:overflow-y-auto">
                     <div className="my-auto pt-1"><SayLine text={l.en} gloss={item.gloss} cover={l.cover ?? undefined} onDone={said} /></div>
                   </div>
                 )}
@@ -349,8 +359,8 @@ export default function Player({ item, src, story, state, level, onBack, onNext 
                   <Shadow line={l} step={step} setStep={s => { hush(); setStep(s) }} gloss={item.gloss} word={word}
                     onHear={() => hear()} onTried={r => { setTried(true); setScores(s => [...s, r.score]) }} onPeek={w => setPeek({ word: w, context: l.en })} />
                 )}
-                {mode === 'type' && <div className="flex flex-1 flex-col md:min-h-0"><div className="my-auto pt-1"><TypeLine text={l.en} ar={l.ar} gloss={item.gloss} showAr={false} onWord={onWord} onDone={wrote} /></div></div>}
-                {mode === 'dict' && <div className="flex flex-1 flex-col md:min-h-0"><div className="my-auto pt-1"><DictationLine text={l.en} ar={l.ar} gloss={item.gloss} showAr={false} onDone={wrote} /></div></div>}
+                {mode === 'type' && <div ref={lineBox} className="flex flex-1 flex-col md:min-h-0 md:overflow-y-auto"><div className="my-auto pt-1"><TypeLine text={l.en} ar={l.ar} gloss={item.gloss} showAr={false} onWord={onWord} onDone={wrote} /></div></div>}
+                {mode === 'dict' && <div ref={lineBox} className="flex flex-1 flex-col md:min-h-0 md:overflow-y-auto"><div className="my-auto pt-1"><DictationLine text={l.en} ar={l.ar} gloss={item.gloss} showAr={false} onDone={wrote} /></div></div>}
 
                 {tried && (
                   <div className="pop shrink-0 space-y-2 pt-3">
@@ -446,7 +456,7 @@ function MediaPane({ item, src, boxRef, audioRef, failed, playing }: {
   )
   const audio = src?.kind === 'audio' || src?.kind === 'podcast'
   return (
-    <div className="relative flex h-24 shrink-0 items-center justify-center overflow-hidden rounded-[20px] bg-p-lilac md:h-44">
+    <div className="relative flex h-24 shrink-0 items-center justify-center overflow-hidden rounded-[20px] bg-p-lilac md:h-44 [@media(max-height:760px)]:max-h-24">
       {audio ? (
         <span className={`lr-wave flex h-14 items-center gap-1.5 text-listen ${playing ? '' : '[&_i]:[animation-play-state:paused]'}`} aria-hidden>
           {Array.from({ length: 18 }, (_, i) => <i key={i} style={{ height: `${30 + ((i * 37) % 70)}%`, ['--d' as string]: `${(i % 6) * -0.15}s` } as CSSProperties} />)}

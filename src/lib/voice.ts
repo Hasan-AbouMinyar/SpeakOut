@@ -78,7 +78,7 @@ export const setVoice = (v: string) => safeSet(VOICE_KEY, v)
 
 let audio: HTMLAudioElement | null = null
 let raf = 0
-let proDownUntil = 0 // server voice failed: use the browser voice for a minute
+let proDownUntil = 0 // no local voice server at all (not running / no /api/tts): browser voice for a minute
 /** How many decoded clips stay in memory; the oldest is dropped (and its object URL revoked) past this. */
 export const PRO_CACHE_MAX = 40
 const proCache = new Map<string, Promise<Pro>>()
@@ -98,12 +98,16 @@ function evict() {
   }
 }
 
+/** The voice server is not there at all (as opposed to one slow or failed line). */
+class NoServer extends Error {}
+
 function fetchPro(text: string, rate: number, voice = getVoice()): Promise<Pro> {
   const k = `${voice}|${rate}|${text}`
   const hit = proCache.get(k)
   if (hit) { proCache.delete(k); proCache.set(k, hit); return hit } // most recently used goes last
   const p = fetch('/api/tts', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text, voice, rate }) })
-    .then(r => (r.ok ? (r.json() as Promise<ProWire>) : Promise.reject(new Error(`tts ${r.status}`))))
+    .catch(() => Promise.reject(new NoServer('tts unreachable')))
+    .then(r => (r.ok ? (r.json() as Promise<ProWire>) : Promise.reject(r.status === 404 ? new NoServer('no /api/tts') : new Error(`tts ${r.status}`))))
     .then(toPro)
   p.catch(() => proCache.delete(k))
   proCache.set(k, p)
@@ -174,16 +178,21 @@ export async function speak(text: string, opts: { rate?: number; onWord?: (i: nu
   opts = { ...opts, rate: opts.rate ?? speedToRate(getSpeed()) }
   stopSpeaking()
   const my = ++token
+  // The model's voice always comes first. One failed line (a slow network, the voice service busy) is tried
+  // again; the browser voice is only the last resort for that one line, and it takes over for a minute only
+  // when the local voice server is not running at all.
   if (Date.now() > proDownUntil) {
-    try {
-      // Callers pass browser-style rates (0.92 ≈ normal); the neural voice is natural at 1.0.
-      const r = Math.round(Math.min(1.1, (opts.rate ?? RATE.normal) / RATE.normal) * 20) / 20
-      await speakPro(text, r, opts.onWord, my, opts.voice)
-      if (my === token) { opts.onWord?.(-1); notify(false); if (raf) cancelAnimationFrame(raf); audio = null }
-      return
-    } catch {
-      if (my !== token) return
-      proDownUntil = Date.now() + 60_000
+    // Callers pass browser-style rates (0.92 ≈ normal); the neural voice is natural at 1.0.
+    const r = Math.round(Math.min(1.1, (opts.rate ?? RATE.normal) / RATE.normal) * 20) / 20
+    for (let tryNo = 0; tryNo < 2; tryNo++) {
+      try {
+        await speakPro(text, r, opts.onWord, my, opts.voice)
+        if (my === token) { opts.onWord?.(-1); notify(false); if (raf) cancelAnimationFrame(raf); audio = null }
+        return
+      } catch (e) {
+        if (my !== token) return
+        if (e instanceof NoServer) { proDownUntil = Date.now() + 60_000; break }
+      }
     }
   }
   return speakBrowser(text, opts, my)

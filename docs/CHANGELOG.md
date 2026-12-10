@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-10 — Fixes: covered button, path strip, reading voice
+
+- Typing a story line (انسخ وأنت تشوف): the live stats (WPM · ACC · combo) and the «\\ للاستماع» hint were fixed to the bottom of the window and covered «السطر الجاي» on the laptop. They now sit in the line's own row; on a short window the line scrolls inside its box (so the result panel never lies on it), scrolls to the end when the line is done, the sentence size follows the window height, and the story art shrinks under 760px of height.
+- Today (phone): the line between the four stations ran into the circles; it now runs edge to edge between them.
+- Reading voice: the model's voice (Microsoft neural / ElevenLabs via the local server) is always tried first and a failed line is retried; the browser voice is the last resort for that line only, and takes over for a minute only when the local voice server is not running.
+
 ## 2026-12-07 — Redesign v3: one screen, one job
 
 - New frame: native-style tab bar on the phone (Today, Practice, call, Progress, Settings), a side rail + panels board on the laptop. `App.tsx` is now just a router; tabs live in `src/screens/`, the frame in `src/shell/Shell.tsx`.

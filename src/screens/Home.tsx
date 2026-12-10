@@ -179,8 +179,11 @@ function PathStrip({ done, cur, nodes, curLabel, change }: {
         const isDone = done.includes(n), isCur = cur === n, inPlan = nodes.includes(n)
         return (
           <li key={n} aria-current={isCur ? 'step' : undefined} className={`relative flex min-w-0 flex-1 flex-col items-center gap-1 text-center ${inPlan ? '' : 'opacity-40'}`}>
-            {i > 0 && <span aria-hidden className={`absolute top-[1.375rem] h-1 w-full rounded-full ${isDone || isCur ? 'bg-act' : 'bg-line'}`} style={{ insetInlineEnd: '50%' }} />}
-            <span className={`relative grid size-12 place-items-center rounded-full ${look.bg} ${isCur ? 'ring-4 ring-act' : ''}`}>
+            {/* The joint runs between the two circles' edges (with room for the current ring), never into them:
+                the next item's line is later in the DOM, so a centre-to-centre line was painted over this circle. */}
+            {i > 0 && <span aria-hidden className={`absolute top-[1.375rem] h-1 rounded-full ${isDone || isCur ? 'bg-act' : 'bg-line'}`}
+              style={{ insetInlineEnd: 'calc(50% + 1.5rem + 3px)', width: 'calc(100% + 0.25rem - 3rem - 6px)' }} />}
+            <span className={`relative z-10 grid size-12 place-items-center rounded-full ${look.bg} ${isCur ? 'ring-4 ring-act' : ''}`}>
               <Illo kind={look.illo} size={34} />
               {isDone && <span className="absolute -bottom-1 -end-1 grid size-5 place-items-center rounded-full bg-hit text-xs font-bold text-white" aria-hidden>✓</span>}
             </span>
