@@ -228,7 +228,7 @@ span.en { display: inline-block; }
    Body colour = three stops (light → mid → deep) + a shade and a glow (rgb triplets). Noor is always the default blue;
    the other colours are for roleplay characters only: .mimo--pink | yellow | mint | orange | lilac. */
 .mimo { position: relative; width: 10em; height: 10em; flex: none;
-  --mimo-a: #b7c4ff; --mimo-b: #8196f8; --mimo-c: #5a73f2; --mimo-shade: 40 55 190; --mimo-glow: 74 99 238; }
+  --mimo-a: #7fa6d8; --mimo-b: #3d6aa3; --mimo-c: #23436d; --mimo-shade: 20 35 70; --mimo-glow: 35 67 109; }
 .mimo--pink { --mimo-a: #ffc7dc; --mimo-b: #ff8fb8; --mimo-c: #f0569a; --mimo-shade: 170 30 95; --mimo-glow: 240 86 154; }
 .mimo--yellow { --mimo-a: #ffe9a3; --mimo-b: #ffd45c; --mimo-c: #f5a524; --mimo-shade: 160 100 10; --mimo-glow: 245 165 36; }
 .mimo--mint { --mimo-a: #bff2d8; --mimo-b: #6fdca5; --mimo-c: #1fa463; --mimo-shade: 10 100 55; --mimo-glow: 31 164 99; }

@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-10 — Noor is a robot
+
+- New look for Noor everywhere (home, calls, result cards, little balls): a matte deep-blue robot with a black screen face, one ear fin and a small body, drawn in `companion/MimoBall.tsx` (flat fills, no gradient ids). Every mood still has its own face; blinking, gaze, the talking mouth and the body moves work as before. Roleplay colours use the same robot.
+- Noor's palette tokens (`.mimo` in index.css) are now deep blue.
+
 ## 2026-12-10 — Fixes: covered button, path strip, reading voice
 
 - Typing a story line (انسخ وأنت تشوف): the live stats (WPM · ACC · combo) and the «\\ للاستماع» hint were fixed to the bottom of the window and covered «السطر الجاي» on the laptop. They now sit in the line's own row; on a short window the line scrolls inside its box (so the result panel never lies on it), scrolls to the end when the line is done, the sentence size follows the window height, and the story art shrinks under 760px of height.

@@ -17,7 +17,7 @@ Taken from the Lingo UI Kit: a soft blue-white desk, white 28px sheets, **pastel
 | `line` | #E7EAF5 | #2A3462 | dividers, chip/field borders |
 | `act` / `act-soft` | #4560E8 / #EEF1FF | #8EA0FF / #232C62 | primary: links, selected, progress, icons |
 | `cta` | #4A63EE | #5069EE | **the one main button per screen**: pill + `btn-glow` |
-| `accent` | #FF8A3D | | the current stop only, the antenna ball. **Never text** (2.3:1) |
+| `accent` | #FF8A3D | | the current stop only. **Never text** (2.3:1) |
 | `hero-a` → `hero-b` | #4F68EF → #7489F4 | #3A52DC → #6075EE | `.hero`: the blue stage. Small white text on its upper half; the lower half passes for large text only |
 | `p-blue … p-lime` | #DCE6FF #FFE0EC #FFF1B8 #D4F5E4 #E8DEFF #FFE3D1 #D6F0FF #F1FFC2 | darkened | pastel cards (`bg-p-*`) |
 | `listen` | #7650E6 | #B4A0FF | anything you can hear |
@@ -44,8 +44,8 @@ Colour meanings never change: act-blue = action and progress; violet `listen` = 
 - Tabs: **Today** (blue stage: bubble, Mimo, next step title, white "ابدأ"; the rest of the plan as pastel cards; laptop adds two figure cards), **Practice** (five pastel cards, the call card large), **Progress** (three pastel figure tiles, segmented skills/runs), **Settings** (grouped list with pastel icon tiles).
 - Quiz options follow the kit's `.option`: 64px tall, 2px border, a numbered key square that turns green/red. Dictation: Mimo + a speech bubble for the instruction, and a pastel result card (mint / yellow / pink) with Mimo reacting.
 
-## Noor (the companion), drawn as Mimo
-- The kit's mascot (`src/companion/Companion.tsx`, CSS only, `.mimo*` in index.css): a glossy periwinkle blob, a stem with an orange glowing ball, white eyes with pupils, pink cheeks, a mouth. Scales with font-size (size = 10em). Not a robot head: that earlier idea was dropped for Mimo.
+## Noor (the companion), drawn as a robot
+- One SVG drawing (`src/companion/MimoBall.tsx`; animated by `src/companion/Companion.tsx`; colours from the `.mimo*` tokens in index.css): a matte deep-blue robot, big rounded head with a black screen, one ear disc with a fin, a small body with arms and legs. The face is white light on the screen: half-dome eyes (round when wide, arcs when happy, low domes when sleepy) that move with her gaze, soft pink cheeks, a white mouth. Scales with font-size (size = 10em). Replaced the periwinkle Mimo blob on 2026-12-10 at the owner's request.
 - Body colour comes from `--mimo-a/b/c` (light → mid → deep) plus `--mimo-shade` and `--mimo-glow`. **Noor is always the default blue**; `.mimo--pink | yellow | mint | orange | lilac` are for roleplay characters only.
 - **No sad face is shown anywhere.** A correction never changes her face.
 - Moods map to faces: idle/listening → smile, thinking → flat mouth + eyes up, speaking → mouth opens with her voice level, happy/proud → joy (closed-arc eyes, big open smile), concerned → sad, surprised → wow. Hops on joy/surprise, wobbles on concern, nods while you talk, floats otherwise. Blinks; pupils follow your pointer when calm, glance around otherwise. `onBlue` deepens her shadow on the stage.

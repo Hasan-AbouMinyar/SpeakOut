@@ -26,7 +26,7 @@ Your own speech is the syllabus: live voice calls with an adaptive AI agent (it 
 - Interface language: Libyan-friendly Arabic, RTL; all practice text is English (LTR, isolated).
 - Free AI quotas are limited and shared; the app shows usage and degrades gracefully when models are busy.
 - One live call is capped at 9 minutes for now (under one Gemini Live connection) until session resumption is proven on a real call; then it goes back to 12. A daily live-minutes limit reminds, never locks.
-- The companion is Noor, drawn as **Mimo**, the Lingo kit's glossy periwinkle blob with an antenna ball (it replaced the earlier robot-head idea). Noor is always blue; other Mimo colours are roleplay characters.
+- The companion is Noor, drawn as a small **robot** (owner's choice, 2026-12-10): a deep-blue matte body, a big head with a black screen where her face is drawn in white light, one ear disc with a fin. It replaced the periwinkle Mimo blob. Noor is always blue; the other colours (same drawing) are roleplay characters.
 
 ## Brand Commitments
 - Name: "الجولة · The Run".

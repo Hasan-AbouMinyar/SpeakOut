@@ -1,4 +1,4 @@
-// Mimo drawn as one static SVG: no hooks, no state, no JS at runtime. Use it for every small or repeated Mimo
+// Noor's robot (screen face, matte body, one ear fin) drawn as one static SVG: no hooks, no state, no JS at runtime. Use it for every small or repeated Mimo
 // (prompt picture, exit sheet, FaceRate, roleplay characters, stat cards, the ball stack, dictation).
 // The animated Companion draws the same picture through `rig` (callback refs), so there is one drawing of her.
 // Colours come from the .mimo tokens in index.css (--mimo-a/b/c), so the palette lives in one place.
@@ -32,46 +32,40 @@ type Props = {
 /** How far the pupils travel for gaze ±1, in the 100-unit drawing. Shared with the Companion's live gaze. */
 export const GAZE = { x: 3.4, y: 4 } as const
 
-const INK = '#121637'
-// The body: wide rounded top, softer bottom (the kit's blob), in a 100×100 box.
-const BODY = 'M7 64A43 48 0 0 1 93 64A37.84 32 0 0 1 55.16 96H44.84A37.84 32 0 0 1 7 64Z'
-const EYES = [{ cx: 37.5, cy: 52.5 }, { cx: 62.5, cy: 52.5 }] as const
+const LIGHT = '#fff'
+const SCREEN = '#05070d'
+// The screen face: two eyes and a mouth drawn in light, centred on the screen (x 48).
+const EYES = [{ cx: 36, cy: 36 }, { cx: 60, cy: 36 }] as const
 const SIDES = [0, 1] as const
 /** Transforms on rigged parts scale around their own box. */
 const OWN_BOX = { transformBox: 'fill-box', transformOrigin: 'center' } as const
 const MOUTH_BOX = { transformBox: 'fill-box', transformOrigin: '50% 0' } as const
 
 const MOUTH: Record<FaceSpec['mouth'], ReactNode> = {
-  smile: <path d="M45 63Q50 68.5 55 63" fill="none" stroke={INK} strokeWidth={2.2} strokeLinecap="round" />,
-  grin: <path d="M43.5 62H56.5Q56.5 71 50 71Q43.5 71 43.5 62Z" fill={INK} />,
-  flat: <path d="M46 65.5H54" fill="none" stroke={INK} strokeWidth={2.2} strokeLinecap="round" />,
-  o: <ellipse cx={50} cy={65.5} rx={4.25} ry={4.75} fill={INK} />,
-  talk: <path d="M45 62H55Q55 69 50 69Q45 69 45 62Z" fill={INK} />,
+  smile: <path d="M44 47.5Q48 51.5 52 47.5" fill="none" stroke={LIGHT} strokeWidth={2.2} strokeLinecap="round" />,
+  grin: <path d="M43 46.5H53Q53 53 48 53Q43 53 43 46.5Z" fill={LIGHT} />,
+  flat: <path d="M44.5 49H51.5" fill="none" stroke={LIGHT} strokeWidth={2.2} strokeLinecap="round" />,
+  o: <ellipse cx={48} cy={49} rx={3} ry={3.5} fill={LIGHT} />,
+  talk: <path d="M44 46.5H52Q52 52 48 52Q44 52 44 46.5Z" fill={LIGHT} />,
 }
 
 function Eye({ side, spec, rig }: { side: 0 | 1; spec: FaceSpec; rig?: MimoRig }) {
   const { cx, cy } = EYES[side]
   if (spec.eyes === 'joy') {
-    // Happy crescents: no pupils.
-    return <path d={`M${cx - 6.5} ${cy + 1}Q${cx} ${cy - 7.5} ${cx + 6.5} ${cy + 1}`} fill="none" stroke={INK} strokeWidth={2.4} strokeLinecap="round" />
+    // Happy arcs of light: no gaze.
+    return <path d={`M${cx - 6} ${cy + 2}Q${cx} ${cy - 6.5} ${cx + 6} ${cy + 2}`} fill="none" stroke={LIGHT} strokeWidth={2.6} strokeLinecap="round" />
   }
-  const wide = spec.eyes === 'wide'
-  const rx = wide ? 9.3 : 8.5, ry = wide ? 10.7 : 9.5
   const [gx, gy] = spec.gaze
+  // open: the signature half-domes (flat bottom); wide: full round eyes; sleepy: low domes.
+  const shape = spec.eyes === 'wide'
+    ? <ellipse cx={cx} cy={cy} rx={6.4} ry={7.4} fill={LIGHT} />
+    : spec.eyes === 'sleepy'
+      ? <path d={`M${cx - 7} ${cy + 3}A7 3.6 0 0 1 ${cx + 7} ${cy + 3}Z`} fill={LIGHT} />
+      : <path d={`M${cx - 7} ${cy + 3}A7 7.4 0 0 1 ${cx + 7} ${cy + 3}Z`} fill={LIGHT} />
   return (
     <g ref={rig?.eye ? el => rig.eye?.(side, el) : undefined} style={rig ? OWN_BOX : undefined}>
-      <ellipse cx={cx} cy={cy} rx={rx} ry={ry} fill="#fff" />
-      <g ref={rig?.pupil ? el => rig.pupil?.(side, el) : undefined} transform={`translate(${gx * GAZE.x} ${gy * GAZE.y})`}>
-        <circle cx={cx} cy={cy} r={4.75} fill={INK} />
-        <circle cx={cx - 2.2} cy={cy - 2.3} r={1.5} fill="#fff" />
-      </g>
-      {spec.eyes === 'sleepy' && (
-        // Half-closed lids in her own colour, with a soft lash line.
-        <>
-          <path d={`M${cx - rx - 0.5} ${cy + 0.5}A${rx + 0.5} ${ry + 0.5} 0 0 1 ${cx + rx + 0.5} ${cy + 0.5}Z`} fill="var(--mimo-b)" />
-          <path d={`M${cx - rx} ${cy + 0.5}H${cx + rx}`} stroke={INK} strokeWidth={1.8} strokeLinecap="round" />
-        </>
-      )}
+      {/* the whole eye moves with the gaze (a screen face has no pupils) */}
+      <g ref={rig?.pupil ? el => rig.pupil?.(side, el) : undefined} transform={`translate(${gx * GAZE.x} ${gy * GAZE.y})`}>{shape}</g>
     </g>
   )
 }
@@ -88,19 +82,28 @@ export default function MimoBall({ face = 'idle', size, color = 'blue', label, g
       style={{ width: size, height: size, overflow: 'visible', ...style }}
       {...(name ? { role: 'img', 'aria-label': name } : { 'aria-hidden': true })}
     >
-      {ground && <ellipse cx={50} cy={97} rx={30} ry={3} fill="rgb(40 55 170 / .22)" />}
-      {/* antenna and its orange ball */}
-      <rect x={49} y={7} width={3.2} height={14} rx={1.6} fill="var(--mimo-b)" transform="rotate(10 50.6 21)" />
-      <circle cx={57.75} cy={7.75} r={5.75} fill="#ff8a3d" />
-      <circle cx={56.4} cy={6.4} r={3.7} fill="#ffb37e" />
-      <circle cx={55.4} cy={5.3} r={1.3} fill="#fff" />
-      {/* glossy body without gradients (no ids, so any number of copies is safe): deep base, mid body, light, shine */}
-      <path d={BODY} fill="var(--mimo-c)" />
-      <path d={BODY} fill="var(--mimo-b)" transform="translate(48 54) scale(.93) translate(-50 -56)" />
-      <ellipse cx={40} cy={42} rx={26} ry={19} fill="var(--mimo-a)" opacity={0.75} />
-      <ellipse cx={30} cy={33} rx={8} ry={5} fill="#fff" opacity={0.6} transform="rotate(-25 30 33)" />
+      {ground && <ellipse cx={50} cy={97} rx={24} ry={2.6} fill="rgb(var(--mimo-shade) / .25)" />}
+      {/* legs, arms and the little body (matte, flat fills: no gradient ids, so any number of copies is safe) */}
+      <rect x={37.5} y={81} width={10} height={15} rx={5} fill="var(--mimo-c)" />
+      <rect x={52.5} y={81} width={10} height={15} rx={5} fill="var(--mimo-c)" />
+      <ellipse cx={30.5} cy={74} rx={5} ry={10} fill="var(--mimo-c)" transform="rotate(16 30.5 74)" />
+      <ellipse cx={69.5} cy={74} rx={5} ry={10} fill="var(--mimo-b)" transform="rotate(-16 69.5 74)" />
+      <path d="M33 67Q33 60 41 60H59Q67 60 67 67V83Q67 90 59 90H41Q33 90 33 83Z" fill="var(--mimo-c)" />
+      <path d="M35 67Q35 62 41 62H58Q64 62 64 67V82Q64 87 58 87H41Q35 87 35 82Z" fill="var(--mimo-b)" />
+      <path d="M51 61Q47 75 50 89" fill="none" stroke="var(--mimo-c)" strokeWidth={1.2} opacity={0.7} />
+      {/* the ear disc and its fin (one side, like a headset) */}
+      <path d="M87 37L96.5 11Q99 9 98.6 13.5L94 41Z" fill="var(--mimo-b)" />
+      <circle cx={89.5} cy={38} r={7.5} fill="var(--mimo-c)" />
+      <circle cx={89.5} cy={38} r={5.4} fill="var(--mimo-b)" />
+      {/* the head: shell, a soft top light, the bezel and the black screen with a faint reflection */}
+      <rect x={8} y={8} width={82} height={58} rx={24} fill="var(--mimo-c)" />
+      <rect x={9.5} y={9} width={78} height={54.5} rx={22.5} fill="var(--mimo-b)" />
+      <ellipse cx={34} cy={14.5} rx={17} ry={3.6} fill="var(--mimo-a)" opacity={0.75} />
+      <rect x={14} y={14} width={68} height={45} rx={17} fill="var(--mimo-c)" />
+      <rect x={16} y={16} width={64} height={41} rx={15} fill={SCREEN} />
+      <path d="M22 24Q30 18.5 46 18.5" fill="none" stroke="#fff" strokeWidth={2.2} strokeLinecap="round" opacity={0.12} />
       {SIDES.map(s => <Eye key={s} side={s} spec={spec} rig={rig} />)}
-      {spec.cheeks && SIDES.map(s => <ellipse key={s} cx={s ? 74.5 : 25.5} cy={65.75} rx={5.5} ry={2.75} fill="rgb(255 128 160 / .5)" />)}
+      {spec.cheeks && SIDES.map(s => <ellipse key={s} cx={s ? 70 : 26} cy={46.5} rx={4.2} ry={2.2} fill="rgb(255 128 160 / .45)" />)}
       <g ref={rig?.mouth} style={rig ? MOUTH_BOX : undefined}>{MOUTH[spec.mouth]}</g>
     </svg>
   )
