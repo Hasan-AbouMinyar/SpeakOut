@@ -26,10 +26,10 @@ Your own speech is the syllabus: live voice calls with an adaptive AI agent (it 
 - Interface language: Libyan-friendly Arabic, RTL; all practice text is English (LTR, isolated).
 - Free AI quotas are limited and shared; the app shows usage and degrades gracefully when models are busy.
 - One live call is capped at 9 minutes for now (under one Gemini Live connection) until session resumption is proven on a real call; then it goes back to 12. A daily live-minutes limit reminds, never locks.
-- The companion is Noor, drawn as a small **robot** (owner's choice, 2026-12-10): a deep-blue matte body, a big head with a black screen where her face is drawn in white light, one ear disc with a fin. It replaced the periwinkle Mimo blob. Noor is always blue; the other colours (same drawing) are roleplay characters.
+- The companion is **Ava (إيفا)**, a small 3D **robot** (owner's choice, 2026-12-10; she was called Noor before; Ava is also the reading voice, en-US-AvaNeural): a deep-blue matte body, a big head with a black screen where her face is drawn in white light, one ear disc with a fin. It replaced the periwinkle Mimo blob. Ava is always blue; the other colours (same drawing) are roleplay characters.
 
 ## Brand Commitments
-- Name: "الجولة · The Run".
+- Name: "SpeakOut" (the companion: Ava · إيفا, a robot). «الجولة» stays the name of the speaking round.
 - Voice: short, direct, warm Libyan Arabic; no lecturing; never punishes missed days (no streak guilt).
 - The user asked for the interface to be fun and easy on the eyes, to help studying.
 

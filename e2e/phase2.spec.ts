@@ -123,14 +123,14 @@ test.describe('Phase 2 gate: shared engines', () => {
 
   test('chain-talk takes over when Live answers 429', async ({ page }) => {
     // R2.12: the Live token answers 429 → pickEngine chooses chain-talk («مكالمة خفيفة»); with the mic refused the turn
-    // is typed; Noor's reply comes from the chain judge; ending the call opens the same review as a Live call.
+    // is typed; Ava's reply comes from the chain judge; ending the call opens the same review as a Live call.
     const review = JSON.stringify({ summaryAr: 'مكالمة زينة', rephrasings: [], phrases: [], nextFocusAr: 'كمّل هكي' })
     await watchMic(page)
     const busy = await mockLiveBusy(page)
     const judge = await mockSmartJudge(page, { fallback: review })
     await page.goto('/')
     await setMicDenied(page, true)
-    await page.getByRole('button', { name: AR.callNoor }).filter({ visible: true }).first().click()
+    await page.getByRole('button', { name: AR.callAva }).filter({ visible: true }).first().click()
     await page.getByRole('button', { name: AR.dial }).click()
     const box = page.getByRole('textbox', { name: 'اكتب كلامك بالإنجليزي' })
     await expect(box).toBeVisible({ timeout: 20_000 })

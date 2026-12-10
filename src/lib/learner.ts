@@ -144,7 +144,7 @@ export type InputPick =
   | { kind: 'story'; id: string }
   | { kind: 'personal'; id: string }
 
-/** open = the call with Noor; retell = 4/3/2 monologue (SpeakTask preset); free = one spoken turn (2-minute day, no key). */
+/** open = the call with Ava; retell = 4/3/2 monologue (SpeakTask preset); free = one spoken turn (2-minute day, no key). */
 export type TalkMode = 'open' | 'retell' | 'free'
 
 export type PlanStep = { id: Station; title: string; why: string; minutes: number }
@@ -188,9 +188,9 @@ const INPUT_WHY: Record<InputPick['kind'], string> = {
   personal: 'قصة مكتوبة ليك فيها كلماتك الصعبة',
 }
 const TALK_WHY: Record<TalkMode, string> = {
-  open: 'احكي مع نور على اللي تبيه، عباراتك معروضة مش مطلوبة',
+  open: 'احكي مع إيفا على اللي تبيه، عباراتك معروضة مش مطلوبة',
   retell: 'نفس الحكاية 3 مرات، كل مرة أقصر وأسرع',
-  free: 'احكي على راحتك، ونور تسمعك',
+  free: 'احكي على راحتك، وإيفا تسمعك',
 }
 
 /** The minimal pair for a stored sound issue (`expected>heard`), highest-load pair first. */
@@ -302,7 +302,7 @@ export function logRetell(r: RetellLog) {
   setJSON(RETELL_LOG_KEY, [...(Array.isArray(xs) ? xs : []), r].slice(-20))
 }
 
-/** Successes per Talk mode, for fading Noor's worked example (05 §A.19, R4.9). */
+/** Successes per Talk mode, for fading Ava's worked example (05 §A.19, R4.9). */
 export const workedSuccesses = () => {
   const v = getJSON<unknown>(WORKED_KEY, {})
   return (v && typeof v === 'object' && !Array.isArray(v) ? v : {}) as Record<string, number>

@@ -173,7 +173,7 @@ export default function WordSheet() {
 
         {!recall && req.heard && (
           <div className="mt-4 rounded-[.875rem] border border-miss/25 bg-miss/5 px-4 py-2 text-sm">
-            نور سمعتك تقول <span dir="ltr" lang="en" className="en font-semibold text-miss">{req.heard}</span> بدل <span dir="ltr" lang="en" className="en font-semibold">{req.word}</span>
+            إيفا سمعتك تقول <span dir="ltr" lang="en" className="en font-semibold text-miss">{req.heard}</span> بدل <span dir="ltr" lang="en" className="en font-semibold">{req.word}</span>
           </div>
         )}
         {!recall && req.sounds && req.sounds.score !== null && <SoundReport s={req.sounds} />}

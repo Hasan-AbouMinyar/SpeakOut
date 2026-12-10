@@ -1,11 +1,11 @@
 // The app frame. Phone: a native-style screen (large title, content, a tab bar at the bottom with the call button raised).
 // Laptop: a board (a navigation rail on the side, the screen as one panel). Nothing scrolls: every tab fits one view.
 // Short (≤640px tall: a phone on its side gets the rail at ≥768px wide) the rail drops the brand and the pitch so the call button stays on screen.
-// Four places (06 §4): اليوم · تمرّن (the 4 doors) · خريطتي · الإعدادات, and «احكي مع نور» in the middle — one tap, no choices.
+// Four places (06 §4): اليوم · تمرّن (the 4 doors) · خريطتي · الإعدادات, and «احكي مع إيفا» in the middle — one tap, no choices.
 // The 'progress' tab id is kept for App; it is the «خريطتي» place.
 import { type ReactNode } from 'react'
 import { BookIcon, GearIcon, HomeIcon, MapIcon, PhoneIcon } from '../icons'
-// A static ball: the screen's own Companion is the one animated Noor (08 §2.9).
+// A static ball: the screen's own Companion is the one animated Ava (08 §2.9).
 import MimoBall from '../companion/MimoBall'
 
 export type Tab = 'home' | 'practice' | 'progress' | 'settings'
@@ -24,8 +24,8 @@ export function Shell({ tab, onTab, onCall, canCall, children }: { tab: Tab; onT
         <div className="flex items-center gap-2.5 px-2 pb-6 pt-1 short:hidden">
           <MimoBall size={44} label={null} />
           <div>
-            <div className="fun text-xl leading-tight">الجولة</div>
-            <div className="en text-xs font-medium text-muted">The Run</div>
+            <div className="en text-xl font-semibold leading-tight tracking-tight">SpeakOut</div>
+            <div className="text-xs font-medium text-muted">مع إيفا</div>
           </div>
         </div>
         <ul className="space-y-1">
@@ -40,10 +40,10 @@ export function Shell({ tab, onTab, onCall, canCall, children }: { tab: Tab; onT
         </ul>
         <div className="mt-auto rounded-[1.5rem] bg-p-blue p-4 short:p-3">
           <p className="fun text-lg leading-snug short:hidden">نتكلموا شوية؟</p>
-          <p className="mt-0.5 text-sm text-muted short:hidden">احكي على أي حاجة، نور تسمع</p>
+          <p className="mt-0.5 text-sm text-muted short:hidden">احكي على أي حاجة، إيفا تسمع</p>
           <button onClick={onCall} disabled={!canCall}
             className="press btn-glow mt-3 flex min-h-11 short:mt-0 w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-cta px-4 font-semibold text-on-cta disabled:opacity-45">
-            <PhoneIcon className="size-5" /> احكي مع نور
+            <PhoneIcon className="size-5" /> احكي مع إيفا
           </button>
         </div>
       </nav>
@@ -57,7 +57,7 @@ export function Shell({ tab, onTab, onCall, canCall, children }: { tab: Tab; onT
         <ul className="mx-auto flex h-[4.25rem] short:h-[3.75rem] max-w-md items-center justify-around rounded-full bg-sheet/90 px-2 shadow-[var(--float-shadow)] backdrop-blur-xl">
           {TABS.slice(0, 2).map(t => <TabItem key={t.id} t={t} on={tab === t.id} onClick={() => onTab(t.id)} />)}
           <li>
-            <button onClick={onCall} disabled={!canCall} aria-label="احكي مع نور" title="احكي مع نور"
+            <button onClick={onCall} disabled={!canCall} aria-label="احكي مع إيفا" title="احكي مع إيفا"
               className="press btn-glow grid size-[3.25rem] cursor-pointer place-items-center rounded-full bg-cta text-on-cta disabled:opacity-50">
               <PhoneIcon className="size-6" />
             </button>

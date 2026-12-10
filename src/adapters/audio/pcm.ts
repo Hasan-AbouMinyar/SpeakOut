@@ -1,5 +1,6 @@
 // Browser audio I/O for live conversations: mic → streamed 16 kHz PCM frames (nothing is kept), and 24 kHz PCM → speakers
 // with a jitter-free queue that can be cut instantly when you interrupt (barge-in).
+import { MouthReader, type MouthFrame } from '../../lib/visemes'
 import { micStream, onMicSwap, watchContext } from '../../lib/mic'
 import workletUrl from './capture.worklet.js?url'
 
@@ -58,9 +59,12 @@ export class PcmPlayer {
   private live = new Set<AudioBufferSourceNode>()
   private buf = new Float32Array(512)
 
+  private lips: MouthReader
+
   constructor() {
     this.analyser.fftSize = 512
     this.gain.connect(this.analyser).connect(this.ctx.destination)
+    this.lips = new MouthReader(this.analyser)
   }
 
   play(base64: string) {
@@ -94,6 +98,9 @@ export class PcmPlayer {
     this.analyser.getFloatTimeDomainData(this.buf)
     return Math.min(1, rms(this.buf) * 5)
   }
+
+  /** The mouth shape for what is playing right now (lib/visemes). Read once per frame. */
+  mouth(): MouthFrame { return this.lips.read() }
 
   close() { this.clear(); if (this.ctx.state !== 'closed') this.ctx.close().catch(() => {}) }
 }

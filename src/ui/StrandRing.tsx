@@ -9,10 +9,10 @@ import { Illo, type IlloKind } from '../Illo'
 import { STRAND_AR, STRANDS, lowestStrand, type Strand, type StrandMinutes } from '../domain/session/strands'
 
 export const STRAND_UI: Record<Strand, { name: string; nudge: string; color: string; bg: string; kind: IlloKind }> = {
-  input: { name: STRAND_AR.input, nudge: 'اسمع أو اقرا شوية', color: 'var(--color-listen)', bg: 'bg-p-lilac', kind: 'ear' },
-  output: { name: STRAND_AR.output, nudge: 'احكي مع نور', color: '#e0528a', bg: 'bg-p-pink', kind: 'chat' },
-  language: { name: STRAND_AR.language, nudge: 'راجع كلماتك', color: 'var(--color-hit)', bg: 'bg-p-mint', kind: 'mouth' },
-  fluency: { name: STRAND_AR.fluency, nudge: 'أعد حكاية بسرعة', color: 'var(--color-ambush)', bg: 'bg-p-peach', kind: 'loop' },
+  input: { name: STRAND_AR.input, nudge: 'اسمع أو اقرا شوية', color: '#2449b8', bg: 'bg-p-lilac', kind: 'ear' },
+  output: { name: STRAND_AR.output, nudge: 'احكي مع إيفا', color: '#5f7fd0', bg: 'bg-p-pink', kind: 'chat' },
+  language: { name: STRAND_AR.language, nudge: 'راجع كلماتك', color: '#9ab0e4', bg: 'bg-p-mint', kind: 'mouth' },
+  fluency: { name: STRAND_AR.fluency, nudge: 'أعد حكاية بسرعة', color: '#64748b', bg: 'bg-p-peach', kind: 'loop' },
 }
 
 /** Older callers (the dev gallery) still say `focus` for language-focused learning: both are accepted. */

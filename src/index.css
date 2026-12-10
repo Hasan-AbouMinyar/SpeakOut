@@ -5,48 +5,49 @@
 @custom-variant short (@media (max-height: 640px));
 
 @theme {
-  /* Lingo: periwinkle primary, orange accent, deep-navy ink on a soft blue-white desk, pastel cards,
-     Mimo the blob mascot. Every text pair passes WCAG AA in both modes: src/design/contrast.test.ts checks it. */
-  --color-paper: #f5f7fe;   /* the desk (page) */
+  /* SpeakOut (formal): neutral grey desk, white sheets, one deep-blue action colour, slate ink, quiet neutral
+     surfaces instead of pastels; Ava the 3D robot is the one coloured element. Every text pair passes WCAG AA in both modes: src/design/contrast.test.ts checks it. */
+  --color-paper: #f4f5f8;   /* the desk (page) */
   --color-sheet: #ffffff;   /* sheets (cards) */
-  --color-card: #f3f5fc;    /* a soft fill inside a sheet */
-  --color-ink: #0e1230;
-  --color-muted: #586083;
-  --color-line: #e7eaf5;
-  --color-act: #4560e8;     /* primary: links, selected, progress, icons */
+  --color-card: #f2f4f7;    /* a soft fill inside a sheet */
+  --color-ink: #0f172a;
+  --color-muted: #556070;
+  --color-line: #e3e6ec;
+  --color-act: #2449b8;     /* primary: links, selected, progress, icons */
   --color-on-act: #ffffff;
-  --color-act-soft: #eef1ff;
-  --color-cta: #4a63ee;     /* the one main button per screen: periwinkle pill with a glow */
+  --color-act-soft: #edf1f9;
+  --color-cta: #1e3a8a;     /* the one main button per screen: a deep-blue pill */
   --color-on-cta: #ffffff;
-  --color-accent: #ff8a3d;  /* orange: the current stop only. NEVER text (2.3:1) */
-  --color-listen: #7650e6;  /* everything you can hear is violet */
+  --color-accent: #2449b8;  /* the current stop only (same blue: one accent) */
+  --color-listen: #2449b8;  /* everything you can hear: the action blue (no extra hue) */
   --color-hit: #0f7643;   /* hit / miss / ambush pass AA on white, the page, and their own 10% wash */
   --color-miss: #bd3036;
   --color-ambush: #955800;
-  --color-hero-a: #4f68ef;  /* small white text sits on the top half of .hero; hero-b passes for large text only */
-  --color-hero-b: #7489f4;
+  --color-hero-a: #eef1f6;  /* the stage: a quiet light slate; ink text on it */
+  --color-hero-b: #e3e8f0;
   /* Verdict tints (AnswerFooter, result cards): a soft fill + its own text colour. hit · again ("one more time") · miss.
      Always with an icon + words, never colour alone. Values live in :root so dark mode can swap them. */
   --color-tint-hit: var(--tint-hit); --color-on-tint-hit: var(--on-tint-hit);
   --color-tint-again: var(--tint-again); --color-on-tint-again: var(--on-tint-again);
   --color-tint-miss: var(--tint-miss); --color-on-tint-miss: var(--on-tint-miss);
-  --color-on-hero: #ffffff;
+  --color-on-hero: #0f172a;
   /* MicOrb rings (never text): peach = a round's timer, lilac = the thinking arc before you speak. */
-  --color-timer: #f28a4b;
-  --color-think: #a98bff;
+  --color-timer: #64748b;
+  --color-think: #94a3b8;
   /* pastel surfaces */
-  --color-p-blue: #dce6ff; --color-p-pink: #ffe0ec; --color-p-yellow: #fff1b8; --color-p-mint: #d4f5e4;
-  --color-p-lilac: #e8deff; --color-p-peach: #ffe3d1; --color-p-sky: #d6f0ff; --color-p-lime: #f1ffc2;
+  /* (formal theme: every former pastel is one quiet neutral, so cards differ by their picture, not their colour) */
+  --color-p-blue: #eef1f6; --color-p-pink: #eef1f6; --color-p-yellow: #eef1f6; --color-p-mint: #eef1f6;
+  --color-p-lilac: #eef1f6; --color-p-peach: #eef1f6; --color-p-sky: #eef1f6; --color-p-lime: #eef1f6;
   --font-ar: "Readex Pro", "IBM Plex Sans Arabic", "Tajawal", sans-serif;
   --font-en: "Inter", "Readex Pro", ui-sans-serif, system-ui, sans-serif;
-  --font-fun: "Outfit", "Readex Pro", ui-rounded, system-ui, sans-serif;
+  --font-fun: "Readex Pro", "Inter", ui-sans-serif, system-ui, sans-serif; /* headings: same family as the text (formal) */
   --ease-out: cubic-bezier(.22, 1, .36, 1);
   --ease-spring: cubic-bezier(.34, 1.56, .64, 1);
 }
 
 :root {
-  --desk-shadow: 0 1px 2px rgb(30 45 140 / .05), 0 8px 20px rgb(30 45 140 / .08);
-  --glow: 0 10px 24px rgb(74 99 238 / .32);
+  --desk-shadow: 0 1px 2px rgb(15 23 42 / .05), 0 6px 16px rgb(15 23 42 / .06);
+  --glow: 0 6px 16px rgb(30 58 138 / .22);
   --float-shadow: 0 12px 30px rgb(14 18 48 / .16);
   /* Deprecated: same navy in both modes, so it fails on dark pastels. Text on a pastel uses --color-ink. Do not use for new text. */
   --pastel-ink: #0e1230;
@@ -58,29 +59,30 @@
 /* Dark follows the device: deep navy, lighter surfaces for depth, softer pastels. */
 @media (prefers-color-scheme: dark) {
   :root {
-    --color-paper: #0c1029;
-    --color-sheet: #161c3f;
-    --color-card: #1f2752;
-    --color-ink: #eef1ff;
-    --color-muted: #a5aecb;
-    --color-line: #2a3462;
-    --color-act: #8ea0ff;
-    --color-on-act: #0c1029;
-    --color-act-soft: #232c62;
-    --color-cta: #5069ee;
+    --color-paper: #0b0f17;
+    --color-sheet: #141a24;
+    --color-card: #1b2230;
+    --color-ink: #e8ecf3;
+    --color-muted: #a2abba;
+    --color-line: #283040;
+    --color-act: #8fb0ff;
+    --color-on-act: #0b0f17;
+    --color-act-soft: #1c2740;
+    --color-cta: #2f55c8;
     --color-on-cta: #ffffff;
-    --color-listen: #b4a0ff;
+    --color-listen: #8fb0ff;
     --color-hit: #5fd08e;
     --color-miss: #ff8a7a;
     --color-ambush: #f2b84b;
-    --color-hero-a: #3a52dc;
-    --color-hero-b: #6075ee;
-    --color-timer: #ffa877;
-    --color-think: #c3b0ff;
-    --color-p-blue: #26315f; --color-p-pink: #46263a; --color-p-yellow: #433b1f; --color-p-mint: #1d4036;
-    --color-p-lilac: #362b5c; --color-p-peach: #47301f; --color-p-sky: #1d3b52; --color-p-lime: #39441c;
+    --color-hero-a: #18202d;
+    --color-hero-b: #1e2736;
+    --color-on-hero: #e8ecf3;
+    --color-timer: #94a3b8;
+    --color-think: #64748b;
+    --color-p-blue: #1b2230; --color-p-pink: #1b2230; --color-p-yellow: #1b2230; --color-p-mint: #1b2230;
+    --color-p-lilac: #1b2230; --color-p-peach: #1b2230; --color-p-sky: #1b2230; --color-p-lime: #1b2230;
     --desk-shadow: 0 0 0 1px rgb(255 255 255 / .05);
-    --glow: 0 10px 24px rgb(74 99 238 / .35);
+    --glow: 0 6px 16px rgb(0 0 0 / .35);
     --float-shadow: 0 12px 30px rgb(0 0 0 / .4);
     --tint-hit: #1d4036; --on-tint-hit: #7fe0a8;
     --tint-again: #433b1f; --on-tint-again: #f2c66b;
@@ -186,7 +188,7 @@ span.en { display: inline-block; }
 .press:active:not(:disabled) { transform: scale(.96); }
 
 /* While the mic is open the learner's attention is on speaking: decoration holds still
-   (only the input halo and Noor's voice rings may move). Set data-mic="open" on the task screen. */
+   (only the input halo and Ava's voice rings may move). Set data-mic="open" on the task screen. */
 [data-mic=open] .deco, [data-mic=open] .deco * { animation-play-state: paused !important; }
 
 @media (prefers-reduced-motion: reduce) {
@@ -205,27 +207,26 @@ span.en { display: inline-block; }
 /* ---------- Sheets ---------- */
 @layer components {
   .desk { background: var(--color-sheet); box-shadow: var(--desk-shadow); border-radius: 1.75rem; }
-  /* The blue stage (hero card, the call): periwinkle fading light toward the bottom. */
-  .hero { background: radial-gradient(90% 70% at 80% 0%, rgb(255 255 255 / .22), transparent 60%), linear-gradient(180deg, var(--color-hero-a) 0%, var(--color-hero-b) 100%); color: var(--color-on-hero); border-radius: 1.75rem; }
+  /* The stage (hero card, the call): a quiet light slate, a soft light from the top corner. */
+  .hero { background: radial-gradient(90% 70% at 80% 0%, rgb(255 255 255 / .55), transparent 60%), linear-gradient(180deg, var(--color-hero-a) 0%, var(--color-hero-b) 100%); color: var(--color-on-hero); border-radius: 1.75rem; }
   /* Progress: a rounded tube on a pale primary track. */
   .bar { height: .625rem; border-radius: 999px; background: var(--color-act-soft); overflow: hidden; }
   .bar > i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, color-mix(in srgb, var(--color-act) 70%, white), var(--color-act)); transition: width .5s var(--ease-out); }
   /* Pastel cards with an illustration popping out of the corner. */
   .fun-card { position: relative; border-radius: 1.75rem; padding: 1rem; overflow: hidden; color: var(--color-ink); text-align: start;
     transition: transform .3s var(--ease-spring), box-shadow .3s var(--ease-out); }
-  .fun-card:hover:not(:disabled) { transform: translateY(-3px) rotate(-.6deg); box-shadow: 0 14px 30px rgb(30 45 140 / .14); }
+  .fun-card:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 10px 24px rgb(15 23 42 / .10); }
   .fun-card:active:not(:disabled) { transform: scale(.98); }
   .fun-card .illo-pop { position: absolute; inset-inline-end: -10px; bottom: -12px; transition: transform .45s var(--ease-spring); pointer-events: none; }
-  .fun-card:hover .illo-pop { transform: rotate(-8deg) scale(1.06); }
-  .sticker { display: inline-flex; vertical-align: middle; transform: rotate(-8deg); }
-  .sticker.r { transform: rotate(7deg); }
+  .fun-card:hover .illo-pop { transform: scale(1.04); }
+  .sticker { display: inline-flex; vertical-align: middle; }
   /* The main button: a pill with a soft glow. */
   .btn-glow { box-shadow: var(--glow); }
   .btn-glow:hover:not(:disabled) { transform: translateY(-1px); }
 }
 
 /* ---------- Mimo (the companion): scales with font-size, size = 10em ----------
-   Body colour = three stops (light → mid → deep) + a shade and a glow (rgb triplets). Noor is always the default blue;
+   Body colour = three stops (light → mid → deep) + a shade and a glow (rgb triplets). Ava is always the default blue;
    the other colours are for roleplay characters only: .mimo--pink | yellow | mint | orange | lilac. */
 .mimo { position: relative; width: 10em; height: 10em; flex: none;
   --mimo-a: #7fa6d8; --mimo-b: #3d6aa3; --mimo-c: #23436d; --mimo-shade: 20 35 70; --mimo-glow: 35 67 109; }
@@ -239,11 +240,13 @@ span.en { display: inline-block; }
 @keyframes mimo-hop { 0%,100% { transform: none } 40% { transform: translateY(-.9em) scale(1.04, .96) } 70% { transform: translateY(0) scale(.97, 1.03) } }
 @keyframes mimo-nod { 0%,100% { transform: none } 50% { transform: translateY(.18em) rotate(-2deg) } }
 @keyframes mimo-wobble { 0%,100% { transform: none } 30% { transform: rotate(-4deg) } 70% { transform: rotate(3deg) } }
+@keyframes mimo-tilt { 0%,100% { transform: none } 25%,75% { transform: rotate(-7deg) translateX(-.1em) } }
 .mimo-float { animation: mimo-float 4s ease-in-out infinite; }
 .mimo-hop { animation: mimo-hop .6s var(--ease-spring) 1; }
 .mimo-nod { animation: mimo-nod 1.2s ease-in-out infinite; }
 .mimo-wobble { animation: mimo-wobble .5s ease-in-out 1; }
-@media (prefers-reduced-motion: reduce) { .mimo-float, .mimo-hop, .mimo-nod, .mimo-wobble { animation: none; } }
+.mimo-tilt { animation: mimo-tilt 1.2s ease-in-out 1; transform-origin: 50% 90%; }
+@media (prefers-reduced-motion: reduce) { .mimo-float, .mimo-hop, .mimo-nod, .mimo-wobble, .mimo-tilt { animation: none; } }
 
 /* The plan as a line of stops. */
 .stops { position: relative; }

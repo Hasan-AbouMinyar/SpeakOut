@@ -26,10 +26,10 @@ const TABS: { id: Tab; label: string; sticker: IlloKind; bg: string }[] = [
   { id: 'text', label: 'نص', sticker: 'books', bg: 'bg-p-yellow' },
 ]
 const WAIT: Record<Tab, string> = {
-  youtube: 'نور تتفرج على الفيديو…',
-  audio: 'نور تسمع الصوت…',
-  text: 'نور تقطّع النص…',
-  podcast: 'نور تكتب الحلقة…',
+  youtube: 'إيفا تتفرج على الفيديو…',
+  audio: 'إيفا تسمع الصوت…',
+  text: 'إيفا تقطّع النص…',
+  podcast: 'إيفا تكتب الحلقة…',
 }
 
 /** The import sheet: pick a kind, give it the thing, get sentences you can hear, say and save. */

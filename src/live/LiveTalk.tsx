@@ -1,11 +1,11 @@
-// «احكي مع نور» (06 §6.4, R3.4–R3.7): an open, learner-led voice call with Noor, then its review (= station 4).
+// «احكي مع إيفا» (06 §6.4, R3.4–R3.7): an open, learner-led voice call with Ava, then its review (= station 4).
 //   menu   → TalkMenu: one big «احكي على أي حاجة», optional topics, and «اختار مشهد» (scenes + pressure) as the quiet
 //            second row. «حضّر» (PlanPad) is an optional pre-call panel. With `start` the call opens straight away.
 //   call   → TalkStage. The engine is picked by domain/talk/engine: Gemini Live (level A) or, silently, the turn-based
 //            «مكالمة خفيفة» (level B) when Live can't start — never switched mid-call. Typed turns when there's no mic.
-//            No correction on screen, no score, no sound (ADR-009): Noor recasts; her silent notes wait for the review.
+//            No correction on screen, no score, no sound (ADR-009): Ava recasts; her silent notes wait for the review.
 //   review → ≤3 prompt-first fixes (say it better → reveal one GapCard), then a ResultFrame: what you said well, what
-//            was saved to your bank, what Noor will remember, and «التالي: …».
+//            was saved to your bank, what Ava will remember, and «التالي: …».
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { geminiLive, TOKEN_FRESH_MS } from '../adapters/gemini-live'
 import { chainTalk } from '../adapters/chain-talk'
@@ -18,6 +18,7 @@ import type { HelpChipId, Pace, TalkMode, TalkSlots, TalkTopic, TopicChip } from
 import type { Turn } from '../domain/delivery/metrics'
 import { isStuck, liveStats, PREFETCH_MS } from '../domain/delivery/live'
 import { callMood, type Beat, type Mood } from '../domain/companion/mood'
+import { REST, type MouthFrame } from '../lib/visemes'
 import { callPhase, CALL_CAP_SEC, liveLeft } from '../domain/budget/budget'
 import { nextPressure, SCENARIOS, type Pressure, type Scenario, type TurnSignal } from '../domain/roleplay/scenarios'
 import { countFillers } from '../domain/delivery/metrics'
@@ -128,7 +129,7 @@ export default function LiveTalk({ state, onExit, start, next, onDone }: LiveTal
   const [scenePick, setScenePick] = useState<Scenario | null>(null)
   const [plan, setPlan] = useState<Plan | null>(null)
 
-  // What Noor should know: the one level, bank targets, past mistakes, memory. Then any queued reviews run.
+  // What Ava should know: the one level, bank targets, past mistakes, memory. Then any queued reviews run.
   useEffect(() => {
     let alive = true
     ;(async () => {
@@ -208,7 +209,7 @@ export default function LiveTalk({ state, onExit, start, next, onDone }: LiveTal
         scenarios={scenarios}
         onScenario={s => setScenePick(SCENARIOS.find(x => x.id === s.id) ?? null)}
         onBack={onExit}
-        greeting={ctx?.followUp ? 'نور تبي تسمع أخبارك' : undefined}
+        greeting={ctx?.followUp ? 'إيفا تبي تسمع أخبارك' : undefined}
         disabledReason={offline ? 'المكالمة تحتاج إنترنت' : undefined} />
       <button type="button" onClick={() => setPhase({ k: 'plan' })}
         className="press absolute end-4 top-[max(.75rem,env(safe-area-inset-top))] z-20 flex min-h-10 cursor-pointer items-center gap-1.5 rounded-full bg-sheet ps-1.5 pe-4 text-sm font-bold shadow-[var(--desk-shadow)]">
@@ -236,7 +237,7 @@ function PressureSheet({ scene, onClose, onGo }: { scene: Scenario; onClose: () 
   return (
     <Sheet title={scene.titleAr} onClose={onClose}>
       <div className="flex items-center gap-3">
-        {/* The scene's character: a coloured MimoBall (Noor herself stays blue). */}
+        {/* The scene's character: a coloured MimoBall (Ava herself stays blue). */}
         <MimoBall face="happy" color={SCENE_COLOR[scene.id]} size={64} label={null} />
         <p className="text-sm text-muted">{scene.descAr}</p>
       </div>
@@ -299,7 +300,7 @@ function Call({ ctx, topic, token, plan, onEnd, onBack }: {
   const [muted, setMuted] = useState(false)
   const [micMode, setMicMode] = useState<TalkMicMode>(() => getJSON<TalkMicMode>(K.mic, 'handsfree'))
   const [hint, setHint] = useState<{ en: string; ar?: string } | null>(() =>
-    getJSON(K.tip, false) ? null : { en: 'Stuck? Say it in Arabic.', ar: 'تقدر تحكي بالعربي، ونور تعطيك الإنجليزي' })
+    getJSON(K.tip, false) ? null : { en: 'Stuck? Say it in Arabic.', ar: 'تقدر تحكي بالعربي، وإيفا تعطيك الإنجليزي' })
   const [hintLoading, setHintLoading] = useState(false)
   const [captions, setCaptions] = useState(() => captionsDefault(ctx.band))
   const [calm, setCalm] = useState(() => getJSON(K.calm, false))
@@ -307,7 +308,7 @@ function Call({ ctx, topic, token, plan, onEnd, onBack }: {
   const [more, setMore] = useState(false)
   const [factsOpen, setFactsOpen] = useState(false)
   const [pressure, setPressure] = useState<Pressure | 0>(topic.kind === 'scene' ? topic.pressure : 0)
-  /** Arabic of Noor's lines, by English text, fetched on a tap (cached in translate.ts). */
+  /** Arabic of Ava's lines, by English text, fetched on a tap (cached in translate.ts). */
   const [arOf, setArOf] = useState<Record<string, string | 'busy'>>({})
 
   const session = useRef<LiveSession | null>(null)
@@ -318,7 +319,9 @@ function Call({ ctx, topic, token, plan, onEnd, onBack }: {
   const warned = useRef(false)
   const beat = useRef<Beat | null>(null)
   const moodNow = useRef<Mood>('thinking')
-  const levels = useRef({ agent: 0, you: 0 })
+  const levels = useRef<{ agent: number; you: number; mouth?: MouthFrame }>({ agent: 0, you: 0 })
+  const [avaTalking, setAvaTalking] = useState(false)
+  const talkingNow = useRef(false)
   const V = useRef({ you: 0, agent: 0, frame: 0, voicedMs: 0, turnMs: 0, pausing: false, listenAt: 0 })
   const engine = choice?.engine ?? null
   const mode: TalkMode = topic.kind === 'scene' ? 'scene' : topic.kind === 'source' ? 'qa' : 'open'
@@ -337,7 +340,7 @@ function Call({ ctx, topic, token, plan, onEnd, onBack }: {
   const slots = (pace: Pace, p: Pressure | 0 = L.current.pressure): TalkSlots =>
     slotsFor(ctx, topic.kind === 'scene' && p ? { ...topic, pressure: p } : topic, pace)
 
-  /** A target was used: count it, and let Noor be proud a moment later (800 ms, so it never interrupts you). */
+  /** A target was used: count it, and let Ava be proud a moment later (800 ms, so it never interrupts you). */
   const noteUsed = (hit: { said: string } | { reported: string }) => {
     const next = addUsed(L.current.used, ctx.targets, hit)
     if (next === L.current.used) return
@@ -417,7 +420,11 @@ function Call({ ctx, topic, token, plan, onEnd, onBack }: {
           const pausing = isStuck({ now: t, lastYouVoice: v.you, lastAgentVoice: v.agent, youVoicedMs: v.turnMs, partial: partial.current }, PREFETCH_MS)
           if (pausing !== v.pausing) { v.pausing = pausing; if (pausing) void rescue(false) }
         }
-        const m = callMood({ connecting: status !== 'live', agent: l.agent, you: l.you, sinceYouSpokeMs: v.you > v.agent ? t - v.you : 99_999, beat: beat.current, now: t })
+        const T = L.current.turns, lastTurn = T[T.length - 1]
+        const agentLine = lastTurn?.who === 'agent' ? lastTurn.text : undefined
+        const m = callMood({ connecting: status !== 'live', agent: l.agent, you: l.you, sinceYouSpokeMs: v.you > v.agent ? t - v.you : 99_999, beat: beat.current, now: t, agentLine })
+        const talking = l.agent > 0.04
+        if (talking !== talkingNow.current) { talkingNow.current = talking; setAvaTalking(talking) }
         if (m !== moodNow.current) { moodNow.current = m; setMood(m) }
       }
       raf = requestAnimationFrame(loop)
@@ -452,7 +459,7 @@ function Call({ ctx, topic, token, plan, onEnd, onBack }: {
     } catch { show(KEEP_GOING) } finally { if (asked) setHintLoading(false) }
   }
 
-  /** Scenes only: the pressure dial after each of Noor's turns (instruction swaps stay ≤1 per 30 s). */
+  /** Scenes only: the pressure dial after each of Ava's turns (instruction swaps stay ≤1 per 30 s). */
   function adapt() {
     if (topic.kind !== 'scene') return
     const C = L.current
@@ -555,7 +562,7 @@ function Call({ ctx, topic, token, plan, onEnd, onBack }: {
     const ar = t.who === 'agent' ? arOf[en] ?? knownArabic(en) ?? undefined : undefined
     return { id: `${i}`, who: t.who === 'you' ? 'you' : 'noor', en, ar: ar === 'busy' ? undefined : ar, arBusy: ar === 'busy' }
   })
-  /** Tap Noor's line → Arabic under it (one light call, cached). A failure just lets you tap again. */
+  /** Tap Ava's line → Arabic under it (one light call, cached). A failure just lets you tap again. */
   const translate = (c: TalkCaption) => {
     const en = c.en.trim()
     if (!en || arOf[en]) return
@@ -580,7 +587,8 @@ function Call({ ctx, topic, token, plan, onEnd, onBack }: {
         micLevel={() => levels.current.you}
         micMode={engine === 'chain' ? 'tap' : micMode}
         micActive={micActive}
-        noorSpeaking={mood === 'speaking'}
+        noorSpeaking={avaTalking}
+        avaMouth={() => levels.current.mouth ?? REST}
         onMicToggle={onMicToggle}
         onMicDown={startTurn}
         onMicUp={endTurn}
@@ -625,8 +633,8 @@ function Call({ ctx, topic, token, plan, onEnd, onBack }: {
               <Illo kind="compass" size={32} />موضوع جديد
             </button>
           )}
-          <Toggle label="الكلام مكتوب" sub="تشوف كلامك وكلام نور" on={captions} onChange={toggleCaptions} />
-          <Toggle label="هادئ" sub="نور تحكي بشوية وبكلمات أسهل" on={calm} onChange={toggleCalm} />
+          <Toggle label="الكلام مكتوب" sub="تشوف كلامك وكلام إيفا" on={captions} onChange={toggleCaptions} />
+          <Toggle label="هادئ" sub="إيفا تحكي بشوية وبكلمات أسهل" on={calm} onChange={toggleCalm} />
           {engine === 'live' && <Toggle label="اكتم المايك" on={muted} onChange={v => { session.current?.setMuted(v); setMuted(v) }} />}
           <Toggle label="مكالمة خفيفة" sub="دور بدور، أخف على النت. من المكالمة الجاية" on={light} onChange={toggleLight} />
           {plan && (plan.phrases.length > 0 || plan.notes.trim()) && (
@@ -640,7 +648,7 @@ function Call({ ctx, topic, token, plan, onEnd, onBack }: {
           )}
           <button type="button" onClick={() => { setMore(false); setFactsOpen(true) }}
             className="press flex min-h-12 cursor-pointer items-center gap-2 rounded-[1.25rem] bg-card px-3 font-semibold">
-            <Illo kind="pin" size={32} />نور تتذكر…
+            <Illo kind="pin" size={32} />إيفا تتذكر…
           </button>
         </Sheet>
       )}
@@ -733,7 +741,7 @@ function Review({ state, ctx, result: r, next, onDone, onAgain, onExit }: {
         <div className="relative flex min-h-full flex-col items-center justify-center gap-4 text-center">
           <Scene name="talk" size={220} className="pointer-events-none absolute opacity-20" />
           <Companion mood="thinking" size={150} />
-          <p role="status" className="fun text-xl">نور تراجع مكالمتك…</p>
+          <p role="status" className="fun text-xl">إيفا تراجع مكالمتك…</p>
           {well[0] && <p className="text-sm text-muted">قلت: <span className="en" dir="ltr" lang="en">“{well[0].en}”</span></p>}
         </div>
       </TaskScreen>
@@ -756,7 +764,7 @@ function Review({ state, ctx, result: r, next, onDone, onAgain, onExit }: {
       <ResultFrame
         title={spoke ? 'مكالمة حلوة!' : 'خلصت المكالمة'}
         mood={spoke ? 'proud' : 'happy'}
-        goal={r.topic.kind === 'open' ? 'حكيت مع نور على اللي تبيه' : `حكيت عن: ${label.ar}`}
+        goal={r.topic.kind === 'open' ? 'حكيت مع إيفا على اللي تبيه' : `حكيت عن: ${label.ar}`}
         did={didChunk ? { chunk: didChunk } : { strategy: spoke ? 'حكيت بالإنجليزي من غير خوف' : 'جربت المكالمة' }}
         stats={stats.wpm ? { fluency: { wpm: stats.wpm, mlr: mlrOf(r.turns) } } : undefined}
         canSay={canSay}
@@ -811,14 +819,14 @@ function Review({ state, ctx, result: r, next, onDone, onAgain, onExit }: {
             )}
             {(rev?.facts?.length ?? 0) > 0 && (
               <section>
-                <h3 className="mb-1.5 flex items-center gap-1.5 text-sm font-bold"><Illo kind="pin" size={24} />نور بتتذكر</h3>
+                <h3 className="mb-1.5 flex items-center gap-1.5 text-sm font-bold"><Illo kind="pin" size={24} />إيفا بتتذكر</h3>
                 <ul className="space-y-1" dir="ltr">
                   {rev!.facts!.map(f => <li key={f.text} lang="en" className="en text-sm">• {f.text}</li>)}
                 </ul>
                 {factsN === 0 && <p className="text-xs text-muted">الذاكرة مطفية أو كانت محفوظة من قبل.</p>}
               </section>
             )}
-            <button type="button" onClick={() => setFactsOpen(true)} className="press cursor-pointer text-sm font-semibold text-act">نور تتذكر… (شوف وامسح)</button>
+            <button type="button" onClick={() => setFactsOpen(true)} className="press cursor-pointer text-sm font-semibold text-act">إيفا تتذكر… (شوف وامسح)</button>
             {rev?.nextFocusAr && <p className="rounded-[1rem] bg-p-sky px-3 py-2 text-sm"><b>المرة الجاية:</b> {rev.nextFocusAr}</p>}
             {queued && <p className="text-xs text-muted">المراجعة الكاملة بتكمل وحدها لما يرجع النت أو يفضى Gemini.</p>}
             {spoke && (
@@ -891,7 +899,7 @@ function Fixes({ fixes, well, at, setAt, onUptake, onDone }: {
                 className="press min-h-12 shrink-0 cursor-pointer rounded-full px-5 font-semibold text-act ring-[1.5px] ring-line disabled:opacity-50">عدّي</button>
               <button type="button" onClick={() => void tryIt()} disabled={rec === 'judging'}
                 className={`press btn-glow min-h-12 flex-1 cursor-pointer rounded-full px-6 font-bold text-on-cta ${rec === 'rec' ? 'bg-miss' : 'bg-cta'} disabled:opacity-60`}>
-                {rec === 'rec' ? 'خلصت' : rec === 'judging' ? 'نور تسمع…' : 'قولها'}
+                {rec === 'rec' ? 'خلصت' : rec === 'judging' ? 'إيفا تسمع…' : 'قولها'}
               </button>
             </>
           ) : (

@@ -215,7 +215,7 @@ export default function SayLine({ text, gloss, autoMic = true, focus, cover, hin
             {(heardText || live.liveOff) && <Btn kind="ghost" onClick={finish}>خلصت</Btn>}
           </>
         )}
-        {phase === 'judging' && <span className="text-muted">نور تسمع تسجيلك كلمة كلمة وصوت صوت…</span>}
+        {phase === 'judging' && <span className="text-muted">إيفا تسمع تسجيلك كلمة كلمة وصوت صوت…</span>}
         {phase === 'done' && (
           <>
             <TierBadge score={scoreOf(track)} />

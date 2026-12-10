@@ -2,10 +2,11 @@
 // real ear, brain and voice; tests give it fakes. It speaks the same SpeechToSpeech port and emits the same events as
 // Gemini Live, so the review, FSRS and memory never know which engine ran.
 // Turn taking: tap the mic to talk, «خلصت» to send (no VAD cut-off: a slow speaker is never interrupted). Tapping
-// the mic while Nour talks stops her (barge-in → `interrupted`). No mic → typing, in this same engine.
+// the mic while Ava talks stops her (barge-in → `interrupted`). No mic → typing, in this same engine.
 import type { Feedback, InputMode, LiveEvents, LiveOptions, LiveSession, SpeechToSpeech } from '../ports/speech'
 import { feedbackFrom, FEEDBACK_KINDS } from '../domain/talk/feedback'
 import { SCENE_OPENING } from '../domain/talk/instruction'
+import type { MouthFrame } from '../lib/visemes'
 
 /** Only the last turns go to the model: enough context, small and fast. */
 export const HISTORY_TURNS = 12
@@ -35,12 +36,14 @@ export type ChainDeps = {
   warm(text: string, voice: string): void
   /** An ear for this call, or null when there is no usable mic (→ typing). */
   ear(): Promise<Ear | null>
+  /** The voice's lip shape this frame (lib/visemes), if the voice can be heard. */
+  mouth?(): MouthFrame
 }
 
 export const CHAIN_SCHEMA = {
   type: 'object',
   properties: {
-    reply: { type: 'string', description: `what Nour says aloud: at most ${REPLY_MAX_SENTENCES} short sentences, at most ${REPLY_MAX_WORDS} words` },
+    reply: { type: 'string', description: `what Ava says aloud: at most ${REPLY_MAX_SENTENCES} short sentences, at most ${REPLY_MAX_WORDS} words` },
     feedback: {
       type: 'array',
       items: {
@@ -59,7 +62,7 @@ export const CHAIN_SCHEMA = {
   required: ['reply'],
 } as const
 
-/** Appended to the composed instruction: the same Nour, adapted to a text relay with no tools. */
+/** Appended to the composed instruction: the same Ava, adapted to a text relay with no tools. */
 export const CHAIN_RULES = [
   'THIS CALL IS TURN BY TURN: your reply is read aloud by a voice, then the learner answers.',
   `- "reply": what you say aloud. At most ${REPLY_MAX_SENTENCES} short sentences and ${REPLY_MAX_WORDS} words. Plain spoken text: no emojis, lists or stage directions.`,
@@ -81,9 +84,9 @@ export const splitSentences = (text: string) =>
 
 /** The conversation so far, as the model reads it. */
 export function renderHistory(lines: readonly ChainLine[]): string {
-  const who = { you: 'Learner', agent: 'Nour', cue: 'CUE' } as const
+  const who = { you: 'Learner', agent: 'Ava', cue: 'CUE' } as const
   const recent = lines.slice(-HISTORY_TURNS).map(l => `${who[l.who]}: ${l.who === 'cue' ? l.text : l.text.replace(/\s+/g, ' ').trim()}`)
-  return `CONVERSATION SO FAR:\n${recent.join('\n')}\n\nWrite Nour's next turn as JSON.`
+  return `CONVERSATION SO FAR:\n${recent.join('\n')}\n\nWrite Ava's next turn as JSON.`
 }
 
 /** Gemini Live voices → the free neural voices our TTS server offers (same gender, closest accent). */
@@ -137,14 +140,15 @@ export class ChainTalkSession implements LiveSession {
 
   input() { return this.mode }
   levels() {
-    return { agent: this.phase === 'speaking' ? 0.6 : 0, you: this.phase === 'listening' && !this.muted ? 0.5 : 0 }
+    const mouth = this.phase === 'speaking' ? this.deps.mouth?.() : undefined
+    return { agent: this.phase === 'speaking' ? Math.max(0.05, mouth?.open ?? 0.6) : 0, you: this.phase === 'listening' && !this.muted ? 0.5 : 0, mouth }
   }
   setMuted(muted: boolean) {
     this.muted = muted
     if (muted && this.phase === 'listening') { this.ear?.cancel(); this.phase = 'idle' }
   }
 
-  /** Cut Nour off (her voice and any reply still being written). */
+  /** Cut Ava off (her voice and any reply still being written). */
   private cutIn() {
     if (this.phase !== 'speaking' && this.phase !== 'thinking') return
     this.gen++
@@ -236,11 +240,11 @@ export class ChainTalkSession implements LiveSession {
       if (my !== this.gen || this.done) return
       this.phase = 'idle'
       if (++this.failed >= MAX_FAILED_TURNS) {
-        this.emit('error', 'نور ما قدرتش ترد، الاتصال ضعيف توا. نكمّلو بعدين', true)
+        this.emit('error', 'إيفا ما قدرتش ترد، الاتصال ضعيف توا. نكمّلو بعدين', true)
         this.hangup()
         return
       }
-      this.emit('error', 'نور ما ردّتش هالمرة، عاود قولها', false)
+      this.emit('error', 'إيفا ما ردّتش هالمرة، عاود قولها', false)
       return
     }
     this.failed = 0

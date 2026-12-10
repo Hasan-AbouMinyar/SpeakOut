@@ -1,9 +1,9 @@
-// "Talk with Noor" stage (08 §4): the open call screen, presentational only. Big Noor on the blue stage with rings
-// that pulse with her voice, caption bubbles (you vs Noor), a mic with a level ring, tap/hold/hands-free, a hint
+// "Talk with Ava" stage (08 §4): the open call screen, presentational only. Big Ava on the blue stage with rings
+// that pulse with her voice, caption bubbles (you vs Ava), a mic with a level ring, tap/hold/hands-free, a hint
 // strip, timer, end-call, reconnecting. Phone: stage on top, captions + controls below. Laptop: stage 60% at the
 // start side, captions (the only scroll area) at the end side. Every loop stops under prefers-reduced-motion.
-// Scene calls put the characters on stage as coloured MimoBalls (Noor shrinks to a coach in the corner); a tap on a
-// Noor-side line asks the caller for its Arabic; with no mic the caller's typing form takes the mic row's place.
+// Scene calls put the characters on stage as coloured MimoBalls (Ava shrinks to a coach in the corner); a tap on a
+// Ava-side line asks the caller for its Arabic; with no mic the caller's typing form takes the mic row's place.
 import { useEffect, useRef, useSyncExternalStore, type CSSProperties, type KeyboardEvent, type PointerEvent } from 'react'
 import Companion from '../companion/Companion'
 import MimoBall from '../companion/MimoBall'
@@ -87,7 +87,7 @@ function Bubble({ c, who, onTap, cue }: { c: TalkCaption; who?: TalkCastMember; 
     <>
       <span className="flex items-center gap-1.5 text-[11px] font-bold opacity-75 mb-0.5">
         {who && <MimoBall face="happy" color={who.color} size={16} label={null} />}
-        {you ? 'أنت' : who?.nameAr ?? 'نور'}
+        {you ? 'أنت' : who?.nameAr ?? 'إيفا'}
         {tappable && cue && !c.ar && !c.arBusy && <span className="ms-auto font-semibold text-[var(--color-act)]">اضغط للترجمة</span>}
       </span>
       <span dir="ltr" lang="en" className="block text-base leading-snug text-left">{c.en || '…'}</span>
@@ -135,7 +135,7 @@ function Cast({ cast, wide, speaking, busy }: { cast: TalkCastMember[]; wide: bo
 
 export function TalkStage(p: TalkStageProps) {
   const {
-    status, mood, noorLevel, micLevel, micMode, micActive, noorSpeaking, captions, showCaptions = true,
+    status, mood, noorLevel, avaMouth, micLevel, micMode, micActive, noorSpeaking, captions, showCaptions = true,
     hint, hintLoading, elapsedSec, capSec, topicLabel = 'اللي تبيه', topicIllo = 'compass', topicChips, lite,
     cast, onCaptionTap, typingSlot,
   } = p
@@ -150,7 +150,7 @@ export function TalkStage(p: TalkStageProps) {
   const timeLeft = capSec ? capSec - elapsedSec : null
   const clock = timeLeft != null ? fmtClock(timeLeft) : fmtClock(elapsedSec)
   const firstTurn = !captions.some(c => c.who === 'you')
-  // «اضغط للترجمة» on the newest Noor-side line only (every line stays tappable; one cue, not a column of them).
+  // «اضغط للترجمة» on the newest Ava-side line only (every line stays tappable; one cue, not a column of them).
   const cueId = onCaptionTap ? captions.findLast(c => c.who === 'noor' && !c.partial)?.id : undefined
 
   useEffect(() => {
@@ -180,7 +180,7 @@ export function TalkStage(p: TalkStageProps) {
 
       {/* ---------- Stage (start side on laptop) ---------- */}
       <section className="hero relative flex flex-col shrink-0 h-[50dvh] lg:h-full lg:w-[60%] rounded-none rounded-b-[2rem] lg:rounded-none lg:rounded-e-[2rem] overflow-hidden"
-        aria-label="نور">
+        aria-label="إيفا">
         <Backdrop tone="blue" accent="lilac" style={{ opacity: .28 }} />
 
         {/* Top bar */}
@@ -200,7 +200,7 @@ export function TalkStage(p: TalkStageProps) {
           )}
         </header>
 
-        {/* Noor + voice rings */}
+        {/* Ava + voice rings */}
         <div ref={stageRef} className={`relative flex-1 grid place-items-center ${noorSpeaking ? '' : 'ts-idle'}`}>
           <span className="ts-ring a size-[min(62%,300px)] lg:size-[380px] aspect-square" />
           <span className="ts-ring b size-[min(80%,380px)] lg:size-[480px] aspect-square" />
@@ -208,22 +208,22 @@ export function TalkStage(p: TalkStageProps) {
           {scene ? (
             <>
               <Cast cast={cast!} wide={wide} speaking={!!noorSpeaking} busy={busy} />
-              {/* Noor stays as the coach: small, in the corner, still the one animated Companion (out of the way of the
+              {/* Ava stays as the coach: small, in the corner, still the one animated Companion (out of the way of the
                   connecting / error pill, which sits on the same bottom line). */}
               {!busy && status !== 'error' && <div className="absolute bottom-3 start-3 z-10 flex items-center gap-1.5 rounded-full bg-white/18 backdrop-blur pe-3">
                 <Companion mood={busy ? 'thinking' : mood === 'speaking' ? 'listening' : mood} size={wide ? 64 : 48} onBlue />
-                <span className="text-xs font-bold">نور معاك</span>
+                <span className="text-xs font-bold">إيفا معاك</span>
               </div>}
             </>
           ) : (
-            <div className="relative z-10"><Companion mood={busy ? 'thinking' : mood} level={noorLevel} size={wide ? 260 : 180} onBlue /></div>
+            <div className="relative z-10"><Companion mood={busy ? 'thinking' : mood} level={noorLevel} mouth={avaMouth} size={wide ? 260 : 180} onBlue /></div>
           )}
 
           {busy && (
             <div role="status" className="absolute bottom-3 inset-x-0 z-10 flex justify-center">
               <span className="flex items-center gap-2 rounded-full bg-white/90 text-[var(--color-ink)] px-4 py-2 text-sm font-bold shadow">
                 <span className="ts-dots text-[var(--color-act)]" aria-hidden><i /><i /><i /></span>
-                {status === 'connecting' ? 'نتصلوا بنور…' : 'الخط قطع شوية، نرجعوا…'}
+                {status === 'connecting' ? 'نتصلوا بإيفا…' : 'الخط قطع شوية، نرجعوا…'}
               </span>
             </div>
           )}
@@ -258,7 +258,7 @@ export function TalkStage(p: TalkStageProps) {
             {captions.length === 0 && (
               <li className="m-auto text-center text-[var(--color-muted)] text-sm">
                 <p className="font-bold text-[var(--color-ink)] text-base mb-1">عن شنو تبي تحكي اليوم؟</p>
-                احكي على أي حاجة، نور تسمع.
+                احكي على أي حاجة، إيفا تسمع.
               </li>
             )}
             {captions.map(c => <Bubble key={c.id} c={c} who={c.who === 'noor' ? castOf(c.speaker) : undefined} onTap={onCaptionTap} cue={c.id === cueId} />)}

@@ -1,5 +1,5 @@
 // The router. Four tabs live inside the Shell (phone tab bar / laptop rail). Every surface opens full screen, with no nav:
-//   session (the daily 4 stations) · talk (احكي مع نور) · retell (جولة سريعة) · listen (اسمع واقرأ) · immerse ·
+//   session (the daily 4 stations) · talk (احكي مع إيفا) · retell (جولة سريعة) · listen (اسمع واقرأ) · immerse ·
 //   recall (راجع) · sounds (الأصوات) · map (خريطتي) · diagnose (اختبر مستواي). A brand-new learner meets FirstRun first.
 // Write and Run are gone as routes (R3.8, R3.9): Retell and the prep panel replace them. خريطتي is the progress tab
 // itself (R4.5); the level test returns to it.

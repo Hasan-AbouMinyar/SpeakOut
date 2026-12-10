@@ -1,5 +1,5 @@
 // The end of a call = session station 4 (06 §6.6, R3.5). A level-aware coach reads the whole transcript ONCE and
-// returns: what you said well, ≤3 recasts, reusable phrases, what Noor helped you say, what she should remember
+// returns: what you said well, ≤3 recasts, reusable phrases, what Ava helped you say, what she should remember
 // (facts), the topics, and two pieces you can say now. Coherence is judged for scenes only.
 // Local parts (fluency, targets, the agent's silent notes) never wait for the AI; when the AI fails the call goes to
 // the background queue (lib/queue) and its review lands later. Pure helpers are unit-tested.
@@ -23,9 +23,9 @@ export type CallReview = {
   rephrasings: { said: string; native: string; register: Register; whyAr: string }[]
   phrases: { text: string; ar: string; context: string }[]
   nextFocusAr: string
-  /** What Noor should remember (only when the learner said it about themself). */
+  /** What Ava should remember (only when the learner said it about themself). */
   facts?: { text: string; category: string }[]
-  /** Where Noor gave the English for something the learner said in Arabic or could not say. */
+  /** Where Ava gave the English for something the learner said in Arabic or could not say. */
   helped?: { ar: string; en: string }[]
   topics?: string[]
   /** Two short pieces the learner can say now (from this call). */
@@ -63,13 +63,13 @@ const SCHEMA = {
 
 function system(i: Pick<ReviewInput, 'mode' | 'band'>, remember = true) {
   const lvl = i.band ? `The learner's level is about ${i.band}: pick fixes and phrases one small step above it, never far above.` : 'Their level is not measured yet (assume about B1).'
-  return `You are a warm, level-aware English speaking coach reviewing a voice call between a Libyan Arabic speaker (LEARNER) and Noor (AGENT).
+  return `You are a warm, level-aware English speaking coach reviewing a voice call between a Libyan Arabic speaker (LEARNER) and Ava (AGENT).
 ${lvl}
 Write every *Ar field in short, plain Libyan-friendly Arabic (no lectures, no grades).
 - wellSaid: 1–2 of the LEARNER's own lines that were natural or brave; whyAr = one short line of real praise (what exactly was good).
 - rephrasings: at most 3 of the LEARNER's own sentences that were understandable but wrong, literal-from-Arabic or unnatural. native = the natural version keeping their meaning, changing as little as possible (one clear difference is best). whyAr = one short line. Skip ones already in the given live corrections.
-- phrases: 3–5 reusable chunks (2–6 words: collocations, discourse markers) that would have helped in THIS conversation; prefer ones Noor used. context = one natural example sentence.
-- helped: each time the learner said something in Arabic or got stuck and Noor gave them the English: ar = what they meant (Arabic), en = the English Noor gave (short).
+- phrases: 3–5 reusable chunks (2–6 words: collocations, discourse markers) that would have helped in THIS conversation; prefer ones Ava used. context = one natural example sentence.
+- helped: each time the learner said something in Arabic or got stuck and Ava gave them the English: ar = what they meant (Arabic), en = the English Ava gave (short).
 ${remember ? `- facts: up to 5 short facts the learner said about THEIR OWN life (third person, e.g. "Has a sister called Mona", "Job interview next Tuesday"); category person|place|job|goal|like|event. Nothing sensitive (health, religion, money, politics). None if nothing was said.` : '- facts: always an empty list (the learner switched memory off).'}
 - topics: 1–3 short English topic names. canSayNow: exactly 2 short pieces (2–6 words) from this call the learner can now say.
 - summaryAr: 2 short sentences: what went well first, then one thing to grow. nextFocusAr: one concrete thing for the next call.
@@ -171,7 +171,7 @@ export function mlrOf(turns: readonly { who: string; text: string }[]) {
   return runs.length ? Math.round((runs.reduce((s, n) => s + n, 0) / runs.length) * 10) / 10 : 0
 }
 
-/** Your share of the words in the call (0–1): the learner should talk more than Noor. */
+/** Your share of the words in the call (0–1): the learner should talk more than Ava. */
 export function talkShare(turns: readonly { who: string; text: string }[]) {
   let you = 0, all = 0
   for (const t of turns) { const n = toWords(t.text).length; all += n; if (t.who === 'you') you += n }

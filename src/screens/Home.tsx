@@ -1,10 +1,10 @@
-// Today (R3.2, VISUAL-8, 06 §5.3): zero decisions to start. Noor greets you, ONE button starts today's session.
+// Today (R3.2, VISUAL-8, 06 §5.3): zero decisions to start. Ava greets you, ONE button starts today's session.
 //   • the path strip: the 4 stations (فكّر ← اسمع وجرّب ← احكي ← خذ معاك), each an icon + words, the current one
 //     with «غيّر» (swap the source or the mode: autonomy without a decision to start);
 //   • «دقيقتين بس»: the 2-minute day (one Recall item + one free turn) for the days you have no time;
 //   • «أيام هذا الأسبوع x/4»: dots that only fill — no streak, nothing to lose;
-//   • after 3+ days away Noor is sleepy and the day is calm (stations 1 → 3 → 4); all done → «خلصت اليوم».
-// Phone: Noor on the blue stage, the strip and the button on the white sheet under her. Laptop: the stage at the
+//   • after 3+ days away Ava is sleepy and the day is calm (stations 1 → 3 → 4); all done → «خلصت اليوم».
+// Phone: Ava on the blue stage, the strip and the button on the white sheet under her. Laptop: the stage at the
 // start, the four stations as pastel scene cards at the end.
 import { useEffect, useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'

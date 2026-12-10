@@ -3,7 +3,7 @@
 import type { CSSProperties } from 'react'
 import { ArtStyle } from './ArtStyle'
 
-const COLORS = ['#FF5A5F', '#FFCC33', '#4A63EE', '#5FD49A', '#B193FF', '#FF8A3D']
+const COLORS = ['#2449b8', '#94a3b8', '#1e3a8a', '#cbd5e1', '#5f7fd0', '#64748b'] // formal: blues and slates only
 
 export function Confetti({ count = 28, className = '' }: { count?: number; className?: string }) {
   return (

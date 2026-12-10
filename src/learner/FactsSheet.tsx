@@ -1,4 +1,4 @@
-// «نور تتذكر…» (06 §6.5, R3.7): what Noor remembers about you. See it, delete one, delete all, or switch memory off
+// «إيفا تتذكر…» (06 §6.5, R3.7): what Ava remembers about you. See it, delete one, delete all, or switch memory off
 // (off = nothing is extracted after a call and nothing is put in her instructions). A bottom sheet on a phone, a
 // centred card on a laptop; only the list scrolls. Opened from the call's «⋯», the call review and Settings.
 import { useEffect, useId, useRef, useState } from 'react'
@@ -40,7 +40,7 @@ export function FactsSheet({ open, onClose }: { open: boolean; onClose: () => vo
         <header className="flex items-center gap-3">
           <Illo kind="pin" size={44} tilt={-8} />
           <div className="min-w-0 flex-1">
-            <h2 id={title} className="fun text-xl">نور تتذكر…</h2>
+            <h2 id={title} className="fun text-xl">إيفا تتذكر…</h2>
             <p className="text-sm text-muted">حاجات صغيرة قلتها في مكالماتك، باش تسألك عليها.</p>
           </div>
           <button type="button" onClick={() => ref.current?.close()} aria-label="سكّر"
@@ -48,12 +48,12 @@ export function FactsSheet({ open, onClose }: { open: boolean; onClose: () => vo
         </header>
 
         <label className="flex cursor-pointer items-center justify-between gap-3 rounded-[1.25rem] bg-card px-4 py-3">
-          <span className="font-semibold">خلّي نور تتذكر</span>
+          <span className="font-semibold">خلّي إيفا تتذكر</span>
           <input type="checkbox" role="switch" checked={on} onChange={toggle} className="size-5 accent-[var(--color-act)]" />
         </label>
         {!on && <p className="text-sm text-muted">مطفية: ما تحفظ شي جديد، وما تحكيش على اللي فات.</p>}
 
-        <ul aria-label="اللي تتذكره نور" className="no-bar min-h-0 flex-1 space-y-2 overflow-y-auto overscroll-contain">
+        <ul aria-label="اللي تتذكره إيفا" className="no-bar min-h-0 flex-1 space-y-2 overflow-y-auto overscroll-contain">
           {facts.length === 0 && <li className="py-6 text-center text-sm text-muted">لسه ما تتذكر حتى حاجة. احكي معاها وبتعرفك.</li>}
           {facts.map(f => (
             <li key={f.id} className="chip-in flex items-center gap-3 rounded-[1.25rem] border border-line px-3 py-2">

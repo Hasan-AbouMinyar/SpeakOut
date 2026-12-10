@@ -4,7 +4,7 @@ import { DEFAULT_FLAGS, parseFlags } from '../lib/flags'
 vi.mock('../lib/gemini', () => ({ askJSON: vi.fn() }))
 vi.mock('../lib/mic', () => ({ micStream: vi.fn() }))
 vi.mock('../lib/speech', () => ({ LiveSpeech: class {}, Recorder: class {}, speechSupported: () => false }))
-vi.mock('../lib/voice', () => ({ prefetchSpeech: vi.fn(), speak: vi.fn(), stopSpeaking: vi.fn() }))
+vi.mock('../lib/voice', () => ({ prefetchSpeech: vi.fn(), speak: vi.fn(), stopSpeaking: vi.fn(), voiceMouth: vi.fn(() => ({ shape: 'rest', open: 0 })) }))
 vi.mock('./judge', () => ({ judge: { hear: vi.fn() } }))
 
 const { hearTurn } = await import('./chain-talk')

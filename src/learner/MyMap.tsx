@@ -347,7 +347,7 @@ export default function MyMap({ onExit, onDiagnose, embedded = false, runs: runs
           <StrandRing minutes={data.minutes} size={72} className="hidden short:max-md:flex" />
           <StrandRing minutes={data.minutes} size={140} legend nudge className="hidden md:flex" />
           <div className="grid min-w-0 flex-1 grid-cols-2 gap-3 md:ms-auto md:max-w-sm">
-            <FluencyStat label="سرعتك" unit="كلمة/دقيقة" pts={data.fluency.wpm} min={3} color="var(--color-ambush)" empty="أول مكالمة مع نور ترسم هنا" />
+            <FluencyStat label="سرعتك" unit="كلمة/دقيقة" pts={data.fluency.wpm} min={3} color="var(--color-ambush)" empty="أول مكالمة مع إيفا ترسم هنا" />
             <FluencyStat label="طول جملتك" unit="كلمة" pts={data.fluency.mlr} min={0.3} color="var(--color-act)" empty="أول إعادة حكي ترسم هنا" />
           </div>
         </section>
@@ -400,7 +400,7 @@ export default function MyMap({ onExit, onDiagnose, embedded = false, runs: runs
 
           {pane === 'mistakes' && (
             <div className="desk flex min-h-full flex-1 flex-col p-4 md:p-5">
-              {data.map.length === 0 ? <Empty scene="review">أول مكالمة مع نور تبني لك اللوحة هذي.</Empty> : (
+              {data.map.length === 0 ? <Empty scene="review">أول مكالمة مع إيفا تبني لك اللوحة هذي.</Empty> : (
                 <ul className="divide-y divide-line">
                   {data.map.map(g => (
                     <li key={g.kind} className="py-3 first:pt-0">
@@ -419,7 +419,7 @@ export default function MyMap({ onExit, onDiagnose, embedded = false, runs: runs
 
           {pane === 'sounds' && (
             <div className="desk flex min-h-full flex-1 flex-col p-4 md:p-5">
-              {p.soundIssues.length === 0 ? <Empty scene="sounds">اقرا قصة بصوتك، ونور تعلّمك الأصوات اللي تحتاجها.</Empty> : (
+              {p.soundIssues.length === 0 ? <Empty scene="sounds">اقرا قصة بصوتك، وإيفا تعلّمك الأصوات اللي تحتاجها.</Empty> : (
                 <ul className="space-y-4">
                   {p.soundIssues.map(s => {
                     const [expected, heard] = s.key.split('>')

@@ -1,8 +1,8 @@
 // «احكيها 3 مرات» — Retell ×3 (4/3/2; 05 §5.4, 06 §4 cluster 2, 08 «Retell ×3»), the one speaking run left after the old
 // run was taken apart (R3.8). A preset of the one speak engine (SpeakTask): the same story or opinion three times,
 // 60/45/30 s below B2 and 90/60/45 s from B2, 20 s of quiet planning before round 1 only, NO correction between rounds.
-// Not a Live session: Noor stays silent, so it costs no Live minutes.
-//   pick a topic (or get one from the caller) → round 1 (plan, 3-2-1, speak) → round 2 → round 3 → Noor listens →
+// Not a Live session: Ava stays silent, so it costs no Live minutes.
+//   pick a topic (or get one from the caller) → round 1 (plan, 3-2-1, speak) → round 2 → round 3 → Ava listens →
 //   ResultFrame with the fluency pair (words/minute + run length) against the last retells, per-round bars in details.
 // Saved as ONE db.calls row of kind 'retell' (turns = the rounds) so it feeds fluency; due phrases are offered as
 // «لو تبي جرّبها» and, used unasked, graded on their cards. Every take feeds db.sounds through SpeakTask.
@@ -74,7 +74,7 @@ export default function Retell({ topic: given, interests = '', onExit, onDone, n
   const saved = useRef(false)
   const gone = useRef(false)
   const [runId, setRunId] = useState(0)
-  // Noor's model turn on round 1 until 3 successful retells (R4.9, shared counter with TalkStep's retell); read once
+  // Ava's model turn on round 1 until 3 successful retells (R4.9, shared counter with TalkStep's retell); read once
   // per screen so it cannot vanish mid-task.
   const [worked] = useState(() => showWorkedExample(workedSuccesses(), 'retell'))
 
@@ -158,7 +158,7 @@ export default function Retell({ topic: given, interests = '', onExit, onDone, n
 
   if (phase === 'listening' || phase === 'failed') {
     return (
-      <TaskScreen bar={bar} label="نور تسمع"
+      <TaskScreen bar={bar} label="إيفا تسمع"
         footer={phase === 'failed' ? (
           <TaskAction>
             <button type="button" onClick={leaveFailed} className="press min-h-12 shrink-0 cursor-pointer rounded-full px-5 font-semibold text-muted ring-[1.5px] ring-line">اطلع</button>
@@ -168,7 +168,7 @@ export default function Retell({ topic: given, interests = '', onExit, onDone, n
         <div className="enter flex min-h-full flex-col items-center justify-center gap-5 py-4 text-center">
           <Scene name={phase === 'failed' ? 'error' : 'listenTry'} size={280} className="short:hidden" />
           {phase === 'listening'
-            ? <p role="status" className="text-xl font-semibold text-muted">نور تسمع الجولات الثلاث…</p>
+            ? <p role="status" className="text-xl font-semibold text-muted">إيفا تسمع الجولات الثلاث…</p>
             : <p role="alert" className="max-w-sm text-lg font-semibold">الذكاء الاصطناعي مشغول توا. كلامك محفوظ هنا، جرّب بعد شوية.</p>}
         </div>
       </TaskScreen>

@@ -1,4 +1,4 @@
-// Entry to "Talk with Noor": one big open start («احكي على أي حاجة»), then optional topic chips and, as a quiet
+// Entry to "Talk with Ava": one big open start («احكي على أي حاجة»), then optional topic chips and, as a quiet
 // secondary row, «اختار مشهد» role scenarios. Fits h-dvh on phone and laptop; on a phone only the scenario row scrolls (sideways),
 // on a laptop every scene fits in one grid row.
 import { useSyncExternalStore } from 'react'
@@ -30,7 +30,7 @@ export function TalkMenu({ onStartOpen, topics = [], onTopic, scenarios = [], on
             <button type="button" onClick={onBack} aria-label="رجوع"
               className="grid place-items-center size-10 rounded-full bg-[var(--color-sheet)] shadow-sm text-xl">→</button>
           )}
-          <h1 className="text-xl font-extrabold">احكي مع نور</h1>
+          <h1 className="text-xl font-extrabold">احكي مع إيفا</h1>
         </header>
 
         {/* Hero: the main action */}
@@ -39,7 +39,7 @@ export function TalkMenu({ onStartOpen, topics = [], onTopic, scenarios = [], on
           <div className="relative shrink-0"><Companion mood="happy" size={wide ? 200 : 130} framing="bust" onBlue /></div>
           <div className="relative flex flex-col items-center lg:items-start text-center lg:text-start gap-3">
             <p className="text-2xl lg:text-3xl font-extrabold leading-tight">{greeting ?? 'عن شنو تبي تحكي اليوم؟'}</p>
-            <p className="text-sm opacity-90">ما فيش موضوع محدد. احكي، ونور تكمل معاك.</p>
+            <p className="text-sm opacity-90">ما فيش موضوع محدد. احكي، وإيفا تكمل معاك.</p>
             <button type="button" onClick={onStartOpen} disabled={off}
               className="btn-glow flex items-center gap-2 rounded-full bg-white text-[var(--color-cta)] px-6 py-3.5 text-lg font-extrabold transition-transform active:scale-95 motion-reduce:transition-none motion-reduce:active:scale-100 disabled:opacity-60">
               <Illo kind="mic" size={30} tilt={-8} />احكي على أي حاجة

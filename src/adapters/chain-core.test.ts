@@ -80,7 +80,7 @@ describe('chain-talk session', () => {
     expect(ear.start).toHaveBeenCalledOnce()
   })
 
-  it('tapping the mic while Nour talks cuts her off (barge-in)', async () => {
+  it('tapping the mic while Ava talks cuts her off (barge-in)', async () => {
     const { deps } = fakes([{ reply: 'A long story. Another sentence.' }], fakeEar())
     const s = await makeChainTalk(deps).connect(opts)
     const log = record(s)

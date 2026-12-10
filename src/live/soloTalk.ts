@@ -1,4 +1,4 @@
-// Typed solo talk (station 3 «احكي» typed instead of spoken, no Noor on the line) → one db.calls row, so the week's
+// Typed solo talk (station 3 «احكي» typed instead of spoken, no Ava on the line) → one db.calls row, so the week's
 // «حكيت» strand in My Map counts it like any other output. The text is kept on the row's `review`, NOT in `turns`:
 // typed words have no timing and no corrections, so they must not feed fluency, grammar or lexis evidence
 // (mastery and the mistake map read `turns`/`feedback`); the strand only needs `at` + `seconds`.

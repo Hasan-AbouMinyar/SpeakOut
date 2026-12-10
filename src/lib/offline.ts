@@ -109,9 +109,9 @@ export const OFFLINE_FEATURES: Record<OfflineFeature, { ar: string; offline: Off
   sounds: { ar: 'الأصوات', offline: 'partial', note: 'بصوت المتصفح' },
   retell: { ar: 'جولة سريعة', offline: 'partial', note: 'مراجعة سريعة من جهازك' },
   proVoice: { ar: 'الصوت الواضح', offline: 'no' },
-  call: { ar: 'المكالمة مع نور', offline: 'no' },
+  call: { ar: 'المكالمة مع إيفا', offline: 'no' },
   personalStory: { ar: 'قصة خاصة بيك', offline: 'no' },
-  aiReview: { ar: 'مراجعة نور الكاملة', offline: 'no' },
+  aiReview: { ar: 'مراجعة إيفا الكاملة', offline: 'no' },
 }
 
 export const worksOffline = (f: OfflineFeature) => OFFLINE_FEATURES[f].offline !== 'no'

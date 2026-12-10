@@ -321,7 +321,7 @@ export function meanLengthOfRun(words: Word[], fallbackSegments: string[]): numb
 
 // ---------- The three prompts ----------
 
-const COACH = `You are the engine of "The Run", a strict English speaking trainer for one adult learner.
+const COACH = `You are the engine of "SpeakOut", a strict English speaking trainer for one adult learner.
 Facts about him: Arabic (Libyan) native speaker, around B1-B2. Good grammar, understands well, already THINKS in English (never use Arabic). After 2.5 years without practice his active vocabulary is rusty: he knows what he wants to say but can't find the precise words, so he falls back on simple crutch words. He has ADHD: keep everything short, sharp and provocative. Never teach lessons, never praise.`
 
 export async function makeSpark(model: string, level: string, interests: string, recent: string[]) {

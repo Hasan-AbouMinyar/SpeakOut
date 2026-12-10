@@ -1,4 +1,4 @@
-// Contracts of «احكي مع نور» (06 §6, lane 2E): what the call screen (3B), the session runner (3A) and the review
+// Contracts of «احكي مع إيفا» (06 §6, lane 2E): what the call screen (3B), the session runner (3A) and the review
 // hand to the conversation core. Types only — the core's pure logic lives next to this file.
 import type { Band } from '../learner/cefr'
 import type { ThreadFact } from '../session/thread'
@@ -22,7 +22,7 @@ export type TalkTopic =
 
 export type Pace = 'natural' | 'slow'
 
-/** Every slot of Nour's instruction (06 §6.3). Empty slots are left out of the text. */
+/** Every slot of Ava's instruction (06 §6.3). Empty slots are left out of the text. */
 export type TalkSlots = {
   /** The learner's first name, when known. */
   name?: string
@@ -34,7 +34,7 @@ export type TalkSlots = {
   topic: TalkTopic
   /** `slow`: the «شوية بشوية» chip or the «هادئ» switch. */
   pace?: Pace
-  /** What Nour remembers (≤8, newest first) and the one event to ask about. */
+  /** What Ava remembers (≤8, newest first) and the one event to ask about. */
   facts?: readonly ThreadFact[]
   followUp?: ThreadFact | null
   /** Today's 2–3 due phrases: offered, never demanded. */

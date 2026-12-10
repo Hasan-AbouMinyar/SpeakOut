@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-12-10 — SpeakOut, Ava in 3D, a calmer look
+
+- The app is **SpeakOut**; the companion is **Ava (إيفا)** everywhere (she reads with the Ava neural voice).
+- Ava is a real 3D render (three.js, studio light: `scripts/robot/`, images in `public/robot/`), with her face drawn in light on her screen so she still blinks, looks around and talks.
+- Many more faces, picked from what she is saying while she says it (`moodFromLine`): curious for a question, laughing, wink, encouraging, skeptical, excited, plus the old ones; eyebrows now; no blush.
+- Lip sync: the mouth follows the audio she is actually playing (Gemini Live and the reading voice). Each frame the sound's spectrum picks a lip shape (closed, ah, ee, oo, s/f) and its loudness opens the jaw; the lips close between words (`src/lib/visemes.ts`). No more random mouth movement.
+- Calmer, more formal palette: one blue accent on greys, quieter shadows, no tilted stickers.
+- Drawn illustrations (ear, bag, plane…) replaced with Microsoft Fluent 3D icons (MIT, `public/icons3d/`, credits in `docs/licenses.md`).
+
 ## 2026-12-10 — Noor is a robot
 
 - New look for Noor everywhere (home, calls, result cards, little balls): a matte deep-blue robot with a black screen face, one ear fin and a small body, drawn in `companion/MimoBall.tsx` (flat fills, no gradient ids). Every mood still has its own face; blinking, gaze, the talking mouth and the body moves work as before. Roleplay colours use the same robot.

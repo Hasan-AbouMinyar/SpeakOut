@@ -1,4 +1,4 @@
-// Noor's model turn (a worked example, 05 §A.19): the shape of a good answer at your task style, shown before you speak
+// Ava's model turn (a worked example, 05 §A.19): the shape of a good answer at your task style, shown before you speak
 // until you have 3 successes in that mode (R4.9), then it fades (expertise reversal). Used by TalkStep and Retell round 1.
 import { speak } from '../lib/voice'
 import { SpeakerIcon } from '../ui'
@@ -12,9 +12,9 @@ export default function WorkedExample({ text, className = 'mt-3' }: { text: stri
   return (
     <div className={`${className} rounded-[1.25rem] bg-sheet p-3 text-start ring-[1.5px] ring-line`}>
       <div className="flex items-center justify-between gap-2">
-        <span className="text-sm font-semibold text-muted">مثال من نور</span>
+        <span className="text-sm font-semibold text-muted">مثال من إيفا</span>
         {/* A full line: no rate, so the learner's saved speed applies (5B). */}
-        <button type="button" onClick={() => { void speak(text).catch(() => {}) }} aria-label="اسمع مثال نور"
+        <button type="button" onClick={() => { void speak(text).catch(() => {}) }} aria-label="اسمع مثال إيفا"
           className="press grid size-10 shrink-0 cursor-pointer place-items-center rounded-full border border-listen/25 text-listen hover:bg-listen/5">
           <SpeakerIcon className="size-4" />
         </button>

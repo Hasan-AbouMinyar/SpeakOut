@@ -1,4 +1,4 @@
-// Contracts of the «احكي مع نور» screen (lane 3B): what the app shell and the session runner (3A) pass to LiveTalk,
+// Contracts of the «احكي مع إيفا» screen (lane 3B): what the app shell and the session runner (3A) pass to LiveTalk,
 // and what a finished call hands back. Types only.
 import type { State } from '../lib/store'
 import type { EngineId, TalkMode, TalkTopic } from '../domain/talk/talk.types'

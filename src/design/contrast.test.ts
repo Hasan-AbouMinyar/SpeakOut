@@ -62,7 +62,7 @@ describe('contrast math', () => {
 
 describe('design tokens (src/index.css)', () => {
   it('reads both palettes, with dark overriding light', () => {
-    expect(light.ink).toBe('#0e1230')
+    expect(light.ink).toBe('#0f172a')
     expect(dark.ink).not.toBe(light.ink)
     for (const v of VERDICTS) for (const k of [`tint-${v}`, `on-tint-${v}`]) {
       expect(light[k], k).toBeTruthy()

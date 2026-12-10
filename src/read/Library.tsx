@@ -109,7 +109,7 @@ export default function Library({ state, initialShelf = 'all', onShelf, onOpen, 
   async function make() {
     setBusy(true); setErr('')
     try { const s = await makePersonalStory(await profile(), state.interests, state.model); onOpen({ kind: 'story', id: s.id }) }
-    catch { setErr('نور مشغولة شوية، جرّب بعد دقيقة.') } finally { setBusy(false) }
+    catch { setErr('إيفا مشغولة شوية، جرّب بعد دقيقة.') } finally { setBusy(false) }
   }
 
   return (

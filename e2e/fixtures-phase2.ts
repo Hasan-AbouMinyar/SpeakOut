@@ -63,7 +63,7 @@ export const EXAMINER_B1 = {
   focusAr: 'ركّز على الماضي: went، saw، had.',
 }
 
-/** One chain-talk turn (chain-core CHAIN_SCHEMA): Noor's short reply and one gentle recast. */
+/** One chain-talk turn (chain-core CHAIN_SCHEMA): Ava's short reply and one gentle recast. */
 export const CHAIN_REPLY = {
   reply: 'Nice! What did you eat there?',
   feedback: [{ kind: 'grammar', said: 'I go yesterday', better: 'I went yesterday', why_ar: 'الماضي من go هو went.', severity: 1 }],

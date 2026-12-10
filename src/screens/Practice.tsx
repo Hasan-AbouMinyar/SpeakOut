@@ -14,7 +14,7 @@ export type PracticeId = 'talk' | 'retell' | 'listen' | 'immerse' | 'recall' | '
 type Door = { id: PracticeId; title: string; line: string; scene: SceneName; bg: string; node: Node | 'drill'; extra?: { id: PracticeId; label: string } }
 
 const DOORS: Door[] = [
-  { id: 'talk', title: 'احكي', line: 'مع نور على اللي تبيه', scene: 'talk', bg: 'bg-p-sky', node: 'talk', extra: { id: 'retell', label: 'جولة سريعة ×3' } },
+  { id: 'talk', title: 'احكي', line: 'مع إيفا على اللي تبيه', scene: 'talk', bg: 'bg-p-sky', node: 'talk', extra: { id: 'retell', label: 'جولة سريعة ×3' } },
   { id: 'listen', title: 'اسمع واقرأ', line: 'قصص بمستواك، سطر بسطر', scene: 'listenRead', bg: 'bg-p-lilac', node: 'input', extra: { id: 'immerse', label: 'فيديو وبودكاست' } },
   { id: 'recall', title: 'راجع', line: 'ترجع الكلمات قبل ما تنساها', scene: 'review', bg: 'bg-p-mint', node: 'recall' },
   { id: 'sounds', title: 'الأصوات', line: 'اسمع الفرق وقوله واضح', scene: 'sounds', bg: 'bg-p-peach', node: 'drill' },

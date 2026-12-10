@@ -1,15 +1,18 @@
-// Noor, the companion: the one animated Mimo on a screen (08 §2.9). She is the MimoBall drawing plus motion:
+// Ava, the companion: the one animated Mimo on a screen (08 §2.9). She is the MimoBall drawing plus motion:
 // she blinks, her eyes follow your pointer when calm, she nods while you talk, hops when happy, and her mouth
 // opens with her voice. One rAF loop writes styles directly (no React render per frame).
 // `still` (or any ancestor with data-mic="open") stops all of it: no rAF, no CSS loops, a fixed pose.
 import { useEffect, useMemo, useRef, useState, type RefObject } from 'react'
 import { FACE_OF, MOOD_AR, bodyLoop, type Mood } from '../domain/companion/mood'
 import MimoBall, { GAZE, type MimoRig } from './MimoBall'
+import type { MouthFrame, Viseme } from '../lib/visemes'
 
 type Props = {
   mood: Mood
   /** 0–1 voice level, read every frame (her mouth). Leave out when she is quiet. */
   level?: () => number
+  /** Her lip shape from the voice she is playing, read every frame (src/lib/visemes.ts). Wins over level. */
+  mouth?: () => MouthFrame
   /** px; she is drawn in a square. */
   size: number
   /** 'bust' leaves a little more air around her (home), 'face' fills the square (calls). */
@@ -21,7 +24,11 @@ type Props = {
   className?: string
 }
 
-const MOVE_CLASS = { hop: 'mimo-hop', wobble: 'mimo-wobble' } as const
+const MOVE_CLASS = { hop: 'mimo-hop', wobble: 'mimo-wobble', tilt: 'mimo-tilt' } as const
+/** How far each lip shape follows the voice's loudness (a wide ee barely drops the jaw, an ah drops it most). */
+const JAW: Record<Viseme, [number, number]> = { rest: [1, 0], aa: [0.45, 0.8], ee: [0.75, 0.4], oo: [0.6, 0.6], ss: [0.85, 0.25] }
+/** After the last sound, how long the lips stay in speech (closed between words) before the mood's own mouth returns. */
+const WORD_GAP = 0.35
 
 /** True while this element sits inside an open-mic task (data-mic="open" on an ancestor). */
 function useMicOpen(ref: RefObject<HTMLElement | null>) {
@@ -38,43 +45,55 @@ function useMicOpen(ref: RefObject<HTMLElement | null>) {
   return open
 }
 
-export default function Companion({ mood, level, size, framing = 'face', onBlue, still: stillProp = false, className = '' }: Props) {
+export default function Companion({ mood, level, mouth: mouthOf, size, framing = 'face', onBlue, still: stillProp = false, className = '' }: Props) {
   const box = useRef<HTMLDivElement>(null)
   const bob = useRef<HTMLDivElement>(null)
   const eyes = useRef<(SVGGElement | null)[]>([])
   const pupils = useRef<(SVGGElement | null)[]>([])
   const mouth = useRef<SVGGElement | null>(null)
+  const lips = useRef<Partial<Record<Viseme, SVGGElement | null>>>({})
   const still = useMicOpen(box) || stillProp
   const moodRef = useRef(mood)
   const levelRef = useRef(level)
   moodRef.current = mood
   levelRef.current = level
+  const mouthRef = useRef(mouthOf)
+  mouthRef.current = mouthOf
 
   const rig = useMemo<MimoRig>(() => ({
     eye: (s, el) => { eyes.current[s] = el },
     pupil: (s, el) => { pupils.current[s] = el },
     mouth: el => { mouth.current = el },
+    viseme: (v, el) => { lips.current[v] = el },
   }), [])
 
   // A little move when the feeling arrives (only on a new feeling: the mic closing must not replay the last hop).
   const movedFor = useRef<Mood | null>(null)
   useEffect(() => {
     const el = bob.current, move = FACE_OF[mood].move
-    const cls = move === 'hop' || move === 'wobble' ? MOVE_CLASS[move] : undefined
+    const cls = move === 'hop' || move === 'wobble' || move === 'tilt' ? MOVE_CLASS[move] : undefined
     const fresh = movedFor.current !== mood
     movedFor.current = mood
     if (!el || !cls || still || !fresh) return
-    el.classList.remove(MOVE_CLASS.hop, MOVE_CLASS.wobble)
+    el.classList.remove(...Object.values(MOVE_CLASS))
     void el.offsetWidth
     el.classList.add(cls)
-    const t = setTimeout(() => el.classList.remove(cls), 700)
+    const t = setTimeout(() => el.classList.remove(cls), move === 'tilt' ? 1300 : 700)
     return () => { clearTimeout(t); el.classList.remove(cls) }
   }, [mood, still])
 
   useEffect(() => {
     const parts = () => [...eyes.current, ...pupils.current, mouth.current]
     // Still: drop every live transform; the drawing's own rest pose (gaze from the mood) shows.
-    if (still) { parts().forEach(p => { if (p) p.style.transform = '' }); return }
+    const showLips = (v: Viseme | null, scale = 1) => {
+      if (mouth.current) mouth.current.style.display = v ? 'none' : ''
+      for (const [k, el] of Object.entries(lips.current)) {
+        if (!el) continue
+        el.style.display = k === v ? '' : 'none'
+        if (k === v) el.style.transform = `scaleY(${scale.toFixed(3)})`
+      }
+    }
+    if (still) { parts().forEach(p => { if (p) p.style.transform = '' }); showLips(null); return }
     const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches
     let raf = 0, visible = true, alive = true, last = performance.now(), t = 0
     let pointer = { x: 0, y: 0, at: -99 }
@@ -85,7 +104,7 @@ export default function Companion({ mood, level, size, framing = 'face', onBlue,
       pointer = { x: Math.max(-1, Math.min(1, nx)), y: Math.max(-1, Math.min(1, ny)), at: t }
     }
     addEventListener('pointermove', onPointer, { passive: true })
-    let gx = 0, gy = 0, glanceAt = 2, glance = { x: 0, y: 0 }, blinkAt = 1.5, blinkT = -1, open = 0
+    let gx = 0, gy = 0, glanceAt = 2, glance = { x: 0, y: 0 }, blinkAt = 1.5, blinkT = -1, open = 0, soundAt = -99
 
     const tick = (now: number) => {
       raf = 0
@@ -94,7 +113,7 @@ export default function Companion({ mood, level, size, framing = 'face', onBlue,
       const dt = Math.min((now - last) / 1000, 0.1)
       last = now
       t += dt
-      const dev = import.meta.env.DEV ? (window as unknown as { __noor?: Mood }).__noor : undefined
+      const dev = import.meta.env.DEV ? (window as unknown as { __ava?: Mood }).__ava : undefined
       const m = dev || moodRef.current
       const [rx, ry] = FACE_OF[m].gaze
 
@@ -117,11 +136,21 @@ export default function Companion({ mood, level, size, framing = 'face', onBlue,
       const shut = blinkT >= 0 ? 'scaleY(.08)' : ''
       eyes.current.forEach(e => { if (e && e.style.transform !== shut) e.style.transform = shut })
 
-      // Speaking: the mouth opens with the voice.
-      if (mouth.current) {
-        if (m === 'speaking') {
-          const getLevel = dev === 'speaking' ? () => 0.35 + 0.35 * Math.sin(t * 13) : levelRef.current
-          const target = Math.min(1, (getLevel?.() ?? 0) * 2.4)
+      // Speaking: the lips follow the sound she is playing (the shape from its spectrum, the jaw from its loudness);
+      // closed between words; the mood's own mouth comes back once she has finished.
+      const read = mouthRef.current
+      if (read) {
+        const f = read()
+        if (f.shape !== 'rest') soundAt = t
+        if (f.shape !== 'rest' || t - soundAt < WORD_GAP) {
+          const [base, gain] = JAW[f.shape]
+          showLips(f.shape, base + gain * f.open)
+        } else showLips(null)
+      } else if (mouth.current) {
+        // No lip reader: only the level (open and close with the voice, no shapes).
+        const lv = levelRef.current
+        if (m === 'speaking' && lv) {
+          const target = Math.min(1, lv() * 2.4)
           open += (target - open) * (1 - Math.exp(-dt * 22))
           mouth.current.style.transform = `scaleY(${(1 + open * 1.4).toFixed(3)})`
         } else if (mouth.current.style.transform) { mouth.current.style.transform = ''; open = 0 }
@@ -139,7 +168,7 @@ export default function Companion({ mood, level, size, framing = 'face', onBlue,
   const loop = bodyLoop(mood, still)
   const glow = onBlue ? 'rgb(20 30 120 / .35)' : 'rgb(var(--mimo-glow) / .32)'
   return (
-    <figure className={`companion ${className}`} role="img" aria-label={`نور، رفيقتك في التمرين: ${MOOD_AR[mood]}`}>
+    <figure className={`companion ${className}`} role="img" aria-label={`إيفا، رفيقتك في التمرين: ${MOOD_AR[mood]}`}>
       <div ref={box} className="relative grid place-items-center" style={{ width: size, height: size }} dir="ltr">
         <div className="mimo" style={{ fontSize: body / 10 }}>
           <span className="mimo-shadow" />

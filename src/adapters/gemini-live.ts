@@ -165,12 +165,12 @@ class GeminiLiveSession implements LiveSession {
   }
 
   input() { return 'voice' as const } // Live needs the mic: no mic → the call goes to chain-talk, which can type
-  levels() { return { agent: this.out.level(), you: this.mic.muted ? 0 : this.mic.level } }
+  levels() { return { agent: this.out.level(), you: this.mic.muted ? 0 : this.mic.level, mouth: this.out.mouth() } }
   setMuted(v: boolean) {
     this.mic.muted = v
     if (v) this.s?.sendRealtimeInput({ audioStreamEnd: true })
   }
-  /** The mic is always open in full duplex: starting a turn just unmutes (talking over Nour interrupts her). */
+  /** The mic is always open in full duplex: starting a turn just unmutes (talking over Ava interrupts her). */
   startTurn() { this.setMuted(false) }
   /** «خلصت»: end the turn now instead of waiting for 2.5 s of silence. */
   endTurn() { this.s?.sendRealtimeInput({ audioStreamEnd: true }) }

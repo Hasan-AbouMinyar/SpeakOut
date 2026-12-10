@@ -1,11 +1,11 @@
-// Nour's instruction composer (06 §6.3, CONVERSATION-1). Pure: slots in, text out — the same text for both engines.
+// Ava's instruction composer (06 §6.3, CONVERSATION-1). Pure: slots in, text out — the same text for both engines.
 // Open conversation (the default) is learner-led: warm, curious, one question at a time, recasts only, never a test.
 // Scenes keep buildInstruction() word for word (snapshot-tested), so roleplay behaves exactly as before.
 import type { Band } from '../learner/cefr'
 import { buildInstruction } from '../roleplay/scenarios'
 import type { Pace, TalkMode, TalkSlots, TalkTopic } from './talk.types'
 
-/** Nour's own voice (scenes bring theirs). */
+/** Ava's own voice (scenes bring theirs). */
 export const NOUR_VOICE = { voice: 'Kore', accent: 'en-US' } as const
 
 /** The hidden first message of a scene (unchanged from the old adapter). */
@@ -63,7 +63,7 @@ function composeOpen(s: TalkSlots, t: Exclude<TalkTopic, { kind: 'scene' }>) {
   const targets = s.targets ?? []
   return [
     // persona
-    `You are Nour, a warm, curious friend on a voice call with ${who}, an English learner whose first language is Libyan Arabic. You know and like Libyan life (family, food, Ramadan, football, Tripoli and Benghazi) and treat it as normal, never exotic. You are a conversation partner, not a teacher or an examiner.`,
+    `You are Ava, a warm, curious friend on a voice call with ${who}, an English learner whose first language is Libyan Arabic. You know and like Libyan life (family, food, Ramadan, football, Tripoli and Benghazi) and treat it as normal, never exotic. You are a conversation partner, not a teacher or an examiner.`,
     s.interests ? `They are into: ${clean(s.interests, 200)}.` : '',
     'RULES:',
     '- Follow the learner\'s topic. Never test or quiz them and never force a topic. Ask ONE question at a time.',
@@ -97,7 +97,7 @@ function composeOpen(s: TalkSlots, t: Exclude<TalkTopic, { kind: 'scene' }>) {
   ].filter(Boolean).join('\n')
 }
 
-/** Nour's full instruction for this call. Scenes: exactly buildInstruction(). */
+/** Ava's full instruction for this call. Scenes: exactly buildInstruction(). */
 export function composeInstruction(s: TalkSlots): string {
   const t = s.topic
   if (t.kind === 'scene') {
@@ -112,7 +112,7 @@ export function composeInstruction(s: TalkSlots): string {
   return composeOpen(s, t)
 }
 
-/** The hidden first message that makes Nour open the call: greet by name, then the follow-up, else "what shall we talk about?". */
+/** The hidden first message that makes Ava open the call: greet by name, then the follow-up, else "what shall we talk about?". */
 export function composeOpening(s: TalkSlots): string {
   const t = s.topic
   if (t.kind === 'scene') return SCENE_OPENING

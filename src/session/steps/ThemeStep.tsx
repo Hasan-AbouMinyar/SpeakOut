@@ -1,5 +1,5 @@
 // The first session of the week asks for the week's theme (05 §C, autonomy). One tap on an interest, a few words of
-// your own, or «كمّل بلا موضوع». The theme steers the targets (pickTargets) and Noor's topics all week.
+// your own, or «كمّل بلا موضوع». The theme steers the targets (pickTargets) and Ava's topics all week.
 import { useState } from 'react'
 import { Scene } from '../../art'
 import { TaskAction, TaskScreen } from '../../ui/TaskScreen'

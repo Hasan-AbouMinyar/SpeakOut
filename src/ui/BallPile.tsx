@@ -9,12 +9,12 @@ export type Ball = { id: string | number; label?: string; tone?: BallTone; face?
 
 // Mid-saturation fills that read on both the light and the dark sheet; the highlight is the pastel.
 export const BALL_TONES: Record<BallTone, [string, string]> = {
-  blue: ['#6c83f6', '#c9d3ff'],
-  pink: ['#f27aa6', '#ffd3e3'],
-  mint: ['#3fbf86', '#c8f3de'],
-  lilac: ['#9a7cf0', '#e3d8ff'],
-  peach: ['#ff9a5c', '#ffdcc6'],
-  yellow: ['#f2c23a', '#fff0b3'],
+  blue: ['#8fa6e2', '#e1e8f7'],
+  pink: ['#a7b4cb', '#e8ecf2'],
+  mint: ['#94a8cf', '#e3e8f3'],
+  lilac: ['#b3bfd5', '#eceff5'],
+  peach: ['#9bb0d8', '#e4e9f5'],
+  yellow: ['#a9b8d4', '#e7ebf3'],
 }
 const ORDER = Object.keys(BALL_TONES) as BallTone[]
 

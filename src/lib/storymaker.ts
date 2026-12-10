@@ -56,7 +56,7 @@ Rules:
 - "questions": 5 items: 2 "choice" (comprehension; English q, 3–4 English options, "answer" index, Arabic "whyAr"), 2 "meaning" ("word" from the story, 3–4 Arabic options, "answer", "whyAr"), 1 "say" ("text" = one story line containing a target word, "focus" = that word, "tipAr" = short Arabic pronunciation tip).
 - titleAr: Arabic title. topic: 1–3 English words.`
 
-/** Ask the AI for a story aimed at this learner's weak points, their due phrases (the bank) and what they told Nour. */
+/** Ask the AI for a story aimed at this learner's weak points, their due phrases (the bank) and what they told Ava. */
 export async function makePersonalStory(p: Profile, interests: string, model: string): Promise<Story> {
   const targets = p.weakWords.slice(0, 8)
   const rules = p.weakRules.map(r => ruleById(r.id)).filter(Boolean)

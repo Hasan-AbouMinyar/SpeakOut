@@ -157,7 +157,7 @@ export type ReviewLog = {
 }
 
 export type FactCategory = 'person' | 'place' | 'job' | 'goal' | 'like' | 'event'
-/** Something Nour remembers about you (06 §6.5). lastUsed = when it was last put in a call (0 = never). */
+/** Something Ava remembers about you (06 §6.5). lastUsed = when it was last put in a call (0 = never). */
 export type Fact = { id?: number; text: string; norm: string; category: FactCategory; at: number; lastUsed: number; source: string }
 
 /** A saved AI answer, so the same question never spends the free quota twice. */
@@ -202,7 +202,7 @@ class LearnDB extends Dexie {
     // v6: persistent AI answer cache (saves the free quota).
     this.version(6).stores({ cache: 'key, until' })
     // v7, the one coordinated upgrade (ADR-004, C-13): the review log, the phrase bank's kind/source/owned stage,
-    // what Nour remembers, and typos split from forgetting. No v8 in this plan.
+    // what Ava remembers, and typos split from forgetting. No v8 in this plan.
     this.version(7).stores({
       reviews: '++id, kind, key, at',
       facts: '++id, &norm, category, at, lastUsed',

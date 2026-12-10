@@ -27,7 +27,7 @@ import { ThemeStep } from './steps/ThemeStep'
 const LiveTalk = lazy(() => import('../live/LiveTalk'))
 const Retell = lazy(() => import('../speak/Retell'))
 
-const TALK_AR: Record<TalkMode, string> = { open: 'مكالمة مع نور', free: 'دور كلام لوحدك', retell: 'جولة سريعة ×3' }
+const TALK_AR: Record<TalkMode, string> = { open: 'مكالمة مع إيفا', free: 'دور كلام لوحدك', retell: 'جولة سريعة ×3' }
 const INPUT_AR: Record<InputPick['kind'], string> = { mirror: 'كلامك أمس', story: 'قصة بمستواك', personal: 'قصتك الخاصة' }
 /** Station 1 asks 3–5 items; the 2-minute day asks one. */
 const RECALL_CAP = 5

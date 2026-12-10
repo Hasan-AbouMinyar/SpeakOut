@@ -21,3 +21,10 @@ added by a person **after** reading the licence wording at the source. `ngsl` an
 
 <!-- ngsl:verified -->
 <!-- tatoeba:verified -->
+
+## Pictures and the companion
+
+- `public/icons3d/*.webp` — **Microsoft Fluent Emoji** (3D style), © Microsoft Corporation, **MIT License**
+  (https://github.com/microsoft/fluentui-emoji). Resized to 160 px and converted to WebP.
+- `public/robot/*.webp` — Ava, rendered for this app from a procedural three.js model (`scripts/robot/`).
+  three.js © three.js authors, MIT; it is only used to re-render, not shipped.

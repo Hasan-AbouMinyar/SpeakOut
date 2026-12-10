@@ -1,4 +1,4 @@
-// Tap one of Noor's lines → its Arabic. One light AI call per line, cached in IndexedDB (aicache) and in memory for
+// Tap one of Ava's lines → its Arabic. One light AI call per line, cached in IndexedDB (aicache) and in memory for
 // this tab, so a line is never asked twice. Rejects when no model answers; the caller shows a quiet retry.
 import { cached, hashKey } from '../lib/aicache'
 import { askJSON, quickJSON } from '../lib/gemini'

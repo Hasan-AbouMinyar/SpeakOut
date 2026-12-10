@@ -1,5 +1,5 @@
-// What Nour remembers about you (06 §6.5): small facts from your calls and the first-run interests.
-// One writer (the end-of-call review + FirstRun), one reader (the session thread → Nour's instructions, storymaker).
+// What Ava remembers about you (06 §6.5): small facts from your calls and the first-run interests.
+// One writer (the end-of-call review + FirstRun), one reader (the session thread → Ava's instructions, storymaker).
 // You can see, delete or switch it off; facts go to Gemini only inside the call instructions, and into your backup.
 import { db, type Fact, type FactCategory } from './db'
 import { getJSON, setJSON } from './prefs'
@@ -19,7 +19,7 @@ export type FactPick = { facts: Fact[]; followUp: Fact | null }
 
 /**
  * Pure: the newest FACTS_MAX facts (one per norm), and one follow-up = the newest event never mentioned since it
- * was told (lastUsed before it) — Nour asks how it went. The follow-up is not repeated inside `facts`.
+ * was told (lastUsed before it) — Ava asks how it went. The follow-up is not repeated inside `facts`.
  */
 export function pickFacts(rows: Fact[], max = FACTS_MAX, now = Date.now()): FactPick {
   const seen = new Set<string>()
@@ -37,7 +37,7 @@ export function pickFacts(rows: Fact[], max = FACTS_MAX, now = Date.now()): Fact
 // ---------- the learner's switch ----------
 
 const REMEMBER_KEY = 'run.remember'
-/** «خلّي نور تتذكر» — on by default. Off: nothing is extracted and nothing is injected. */
+/** «خلّي إيفا تتذكر» — on by default. Off: nothing is extracted and nothing is injected. */
 export const rememberOn = () => getJSON<boolean>(REMEMBER_KEY, true) !== false
 export const setRememberOn = (on: boolean) => setJSON(REMEMBER_KEY, on)
 
@@ -82,7 +82,7 @@ export async function peekFacts(): Promise<Fact[]> {
   return pickFacts(await db.facts.orderBy('at').reverse().limit(200).toArray()).facts
 }
 
-/** Everything Nour remembers, newest first (the «نور تتذكر…» sheet). */
+/** Everything Ava remembers, newest first (the «إيفا تتذكر…» sheet). */
 export const listFacts = () => db.facts.orderBy('at').reverse().toArray()
 export const deleteFact = (id: number) => db.facts.delete(id)
 export const clearFacts = () => db.facts.clear()

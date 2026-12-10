@@ -91,7 +91,7 @@ export default function Diagnostic({ state, onExit, onMap }: { state: State; onE
 
       {stage.name === 'failed' && (
         <Card className="p-7">
-          <p>نور مشغولة شوية. إجاباتك محفوظة، جرّب مرة ثانية.</p>
+          <p>إيفا مشغولة شوية. إجاباتك محفوظة، جرّب مرة ثانية.</p>
           <Btn className="mt-4" onClick={rate}>قيّمني</Btn>
         </Card>
       )}

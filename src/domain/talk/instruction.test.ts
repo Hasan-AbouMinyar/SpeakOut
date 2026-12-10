@@ -46,7 +46,7 @@ describe('composeInstruction — scenes', () => {
 describe('composeInstruction — open', () => {
   const t = composeInstruction(base)
   it('fills every slot', () => {
-    expect(t).toContain('You are Nour')
+    expect(t).toContain('You are Ava')
     expect(t).toContain('Ali')
     expect(t).toContain('LEVEL B1')
     expect(t).toContain('95%')

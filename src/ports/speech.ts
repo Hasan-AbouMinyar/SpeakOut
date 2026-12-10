@@ -1,6 +1,7 @@
-// Port: a voice conversation with Nour. Business logic talks to this interface only. Two adapters sit behind it:
+// Port: a voice conversation with Ava. Business logic talks to this interface only. Two adapters sit behind it:
 // Gemini Live (level A, full duplex) and chain-talk (level B, «مكالمة خفيفة», turn by turn). Both emit the SAME
 // events, so the review, FSRS and memory never know which engine ran (06 §6.1.4).
+import type { MouthFrame } from '../lib/visemes'
 import type { EngineId, InputMode, TalkMode } from '../domain/talk/talk.types'
 
 export type { EngineId, InputMode, TalkMode }
@@ -38,9 +39,10 @@ export interface LiveSession {
   /** Voice (the mic) or typing (no mic: send turns with typeTurn). */
   input(): InputMode
   /** 0–1 loudness of the agent's voice and of yours, for the UI. */
-  levels(): { agent: number; you: number }
+  /** mouth: the agent's lip shape this frame (lib/visemes), when the engine can hear its own voice. */
+  levels(): { agent: number; you: number; mouth?: MouthFrame }
   setMuted(muted: boolean): void
-  /** You start talking. A: the mic is always open (unmutes). B: starts listening; cuts Nour off if she is talking. */
+  /** You start talking. A: the mic is always open (unmutes). B: starts listening; cuts Ava off if she is talking. */
   startTurn(): void
   /** «خلصت»: you finished your turn. A: audioStreamEnd (no waiting for the 2.5 s silence). B: sends the turn. */
   endTurn(): void

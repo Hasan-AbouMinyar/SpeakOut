@@ -47,9 +47,9 @@ export function SkillBars({ m, detail = true }: { m: Mastery; detail?: boolean }
 // Short screens (max-height 640px) get smaller cards so خريطتي never needs a page scroll.
 
 export const FUN_SKILL: Record<SkillId, { name: string; hint: string; sticker: keyof typeof SKILL_STICKER; bar: string }> = {
-  listen: { name: 'السمع', hint: 'يبان لما تسمع وتقرا مع الصوت', sticker: 'listen', bar: 'var(--color-listen)' },
-  speak: { name: 'الحكي', hint: 'يبان من مكالماتك مع نور', sticker: 'speak', bar: '#d9487f' },
-  pronounce: { name: 'النطق', hint: 'يبان لما تقرا بصوتك', sticker: 'pronounce', bar: 'var(--color-hit)' },
+  listen: { name: 'السمع', hint: 'يبان لما تسمع وتقرا مع الصوت', sticker: 'listen', bar: 'var(--color-act)' },
+  speak: { name: 'الحكي', hint: 'يبان من مكالماتك مع إيفا', sticker: 'speak', bar: 'var(--color-act)' },
+  pronounce: { name: 'النطق', hint: 'يبان لما تقرا بصوتك', sticker: 'pronounce', bar: 'var(--color-act)' },
   vocab: { name: 'المفردات', hint: 'يبان من الكلمات اللي تستعملها', sticker: 'memory', bar: 'var(--color-act)' },
 }
 

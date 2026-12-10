@@ -14,14 +14,14 @@ const review = (body: Record<string, unknown>) => (JSON.stringify(body).includes
   : 'ok')
 
 test.describe('Phase 1 gate: the call feeds the next session', () => {
-  test('a phrase from the call review reaches Noor as a target on the next call', async ({ page }) => {
+  test('a phrase from the call review reaches Ava as a target on the next call', async ({ page }) => {
     await mockJudge(page, review)
     const tokens = await mockLiveToken(page)
     const live = await mockLiveSocket(page)
     await page.goto('/')
 
-    // Before: the bank is empty, so Noor is given no target phrase.
-    await page.getByRole('button', { name: AR.callNoor }).filter({ visible: true }).first().click()
+    // Before: the bank is empty, so Ava is given no target phrase.
+    await page.getByRole('button', { name: AR.callAva }).filter({ visible: true }).first().click()
     await page.getByRole('button', { name: AR.dial }).click()
     await expect(page.getByRole('button', { name: AR.endCall })).toBeVisible()
     expect(tokens.requests.some(r => (r.instruction ?? '').includes(PHRASE))).toBe(false)
@@ -41,10 +41,10 @@ test.describe('Phase 1 gate: the call feeds the next session', () => {
       return row ? { source: row.source, status: row.status } : null
     }, PHRASE), { timeout: 20_000 }).toEqual({ source: 'live', status: 'passive' })
 
-    // The next call: the phrase is in what Noor is told (pickTargets, the one bank).
+    // The next call: the phrase is in what Ava is told (pickTargets, the one bank).
     const before = tokens.requests.length
     await page.goto('/')
-    await page.getByRole('button', { name: AR.callNoor }).filter({ visible: true }).first().click()
+    await page.getByRole('button', { name: AR.callAva }).filter({ visible: true }).first().click()
     await page.getByRole('button', { name: AR.dial }).click()
     await expect.poll(() => tokens.requests.slice(before).some(r => (r.instruction ?? '').includes(PHRASE))).toBe(true)
   })

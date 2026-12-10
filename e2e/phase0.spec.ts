@@ -66,7 +66,7 @@ test.describe('0.3 error boundaries: never a blank screen', () => {
 test.describe('0.5 Live: a dropped line resumes the same conversation', () => {
   async function startCall(page: import('@playwright/test').Page) {
     await page.goto('/')
-    await page.getByRole('button', { name: AR.callNoor }).filter({ visible: true }).first().click()
+    await page.getByRole('button', { name: AR.callAva }).filter({ visible: true }).first().click()
     await page.getByRole('button', { name: AR.dial }).click()
     await expect(page.getByRole('button', { name: AR.endCall })).toBeVisible()
   }
@@ -118,7 +118,7 @@ test.describe('0.5 Live: a dropped line resumes the same conversation', () => {
     await mockLiveToken(page, (_req, n) => (n === 1 ? { status: 400 } : undefined))
     const live = await mockLiveSocket(page)
     await page.goto('/')
-    await page.getByRole('button', { name: AR.callNoor }).filter({ visible: true }).first().click()
+    await page.getByRole('button', { name: AR.callAva }).filter({ visible: true }).first().click()
     await page.getByRole('button', { name: AR.dial }).click()
     await expect.poll(() => live.sockets.length).toBe(1)
     await live.drop(0)

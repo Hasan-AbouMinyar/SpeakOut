@@ -1,7 +1,7 @@
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { gzipSync } from 'node:zlib'
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { ALL_ILLO_KINDS, ILLO_KINDS, Illo } from '../Illo'
 import { Scene, SCENE_NAMES, SCENES, NODE_SCENE } from './scenes'
@@ -19,10 +19,10 @@ describe('art kit', () => {
     expect(new Set(ALL_ILLO_KINDS).size).toBe(ALL_ILLO_KINDS.length)
   })
 
-  it.each(ALL_ILLO_KINDS)('sticker %s renders clean paths', kind => {
+  it.each(ALL_ILLO_KINDS)('picture %s is hidden decoration with a file in public/icons3d', kind => {
     const h = html(createElement(Illo, { kind, size: 40 }))
     expect(h).toContain('aria-hidden="true"')
-    for (const [, d] of h.matchAll(/ d="([^"]+)"/g)) { expect(d).toMatch(/^M/); expect(d).not.toMatch(/NaN|undefined/) }
+    expect(existsSync(new URL(`../../public/icons3d/${kind}.webp`, import.meta.url))).toBe(true)
   })
 
   it('has a scene for every screen and node, with 2–4 props', () => {
@@ -36,7 +36,8 @@ describe('art kit', () => {
     expect(h).toContain('aria-hidden="true"')
     expect(h).toMatch(/class="deco/)
     expect(h).toContain('var(--color-p-')
-    expect(h).not.toMatch(/NaN|undefined|<image|url\(http/)
+    expect(h).not.toMatch(/NaN|undefined|url\(http/)
+    expect(h).toContain('icons3d/') // the props are the 3D pictures
   })
 
   it('animations only exist under reduced-motion: no-preference', () => {
@@ -65,7 +66,7 @@ describe('art kit', () => {
   })
 
   it('stays small (all art sources well under 12 KB gzip)', () => {
-    const files = ['./shape.ts', './kinds.ts', './scenes.tsx', './Backdrop.tsx', './Confetti.tsx', './ArtStyle.tsx', '../Illo.tsx']
+    const files = ['./scenes.tsx', './Backdrop.tsx', './Confetti.tsx', './ArtStyle.tsx', '../Illo.tsx']
     const src = files.map(f => readFileSync(new URL(f, import.meta.url), 'utf8')).join('\n')
     expect(gzipSync(src).length).toBeLessThan(12_000)
   })

@@ -1,5 +1,5 @@
 // The session thread (06 §5.9, STRUCTURE-2): one small bundle that every station of today's session reads —
-// the 2–3 phrases to try, the theme, what Nour remembers, your one level, and what "success" means today.
+// the 2–3 phrases to try, the theme, what Ava remembers, your one level, and what "success" means today.
 // Pure: the choice is made here and unit-tested; lib/thread.ts only reads the database and calls it.
 import { BANDS, type Band } from '../learner/cefr'
 import { contentWords } from '../learner/stopwords'
@@ -73,4 +73,4 @@ export function themeOf(theme: string | null | undefined, interests: string): st
 export const successFor = (targets: Target[]): SessionThread['success'] =>
   targets.length
     ? { uses: 1, ar: 'استعمل عبارة وحدة من عباراتك وانت تحكي' }
-    : { uses: 0, ar: 'احكي على راحتك، ونور تسمعك' }
+    : { uses: 0, ar: 'احكي على راحتك، وإيفا تسمعك' }

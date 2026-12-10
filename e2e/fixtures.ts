@@ -18,8 +18,8 @@ export const AR = {
   replace: 'بدّل',
   imported: 'رجع تقدّمك من النسخة.',
   newerBackup: 'النسخة من إصدار أحدث من التطبيق',
-  /** The «احكي مع نور» button (bottom bar / rail). */
-  callNoor: 'احكي مع نور',
+  /** The «احكي مع إيفا» button (bottom bar / rail). */
+  callAva: 'احكي مع إيفا',
   /** TalkMenu's one big «open conversation» button: no choices, it dials. */
   dial: 'احكي على أي حاجة',
   /** On the call stage only: the red end-call button. */

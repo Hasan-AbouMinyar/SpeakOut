@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { safeGet, safeSet } from './prefs'
 import { getSpeed, speedToRate } from './storage'
+import { MouthReader, REST, type MouthFrame } from './visemes'
 
 /**
  * Named reading speeds (browser-style rates: 0.92 ≈ natural). Callers use these instead of pasted numbers.
@@ -78,6 +79,23 @@ export const setVoice = (v: string) => safeSet(VOICE_KEY, v)
 
 let audio: HTMLAudioElement | null = null
 let raf = 0
+
+// Lip sync for the reading voice: each clip is routed through one analyser (only while the audio context runs, so a
+// clip can never go silent behind a suspended context) and voiceMouth() reads the mouth shape from its sound.
+let lipCtx: AudioContext | null = null
+let lips: MouthReader | null = null
+let lipNode: AnalyserNode | null = null
+function hearLips(el: HTMLAudioElement) {
+  try {
+    if (typeof AudioContext === 'undefined') return
+    lipCtx ??= new AudioContext()
+    if (lipCtx.state !== 'running') { void lipCtx.resume().catch(() => {}); return }
+    if (!lipNode) { lipNode = lipCtx.createAnalyser(); lipNode.fftSize = 1024; lipNode.connect(lipCtx.destination); lips = new MouthReader(lipNode) }
+    lipCtx.createMediaElementSource(el).connect(lipNode)
+  } catch { /* no lip sync for this clip; it still plays */ }
+}
+/** The reading voice's mouth this frame (rest when nothing plays through the analyser). */
+export const voiceMouth = (): MouthFrame => (audio && lips ? lips.read() : REST)
 let proDownUntil = 0 // no local voice server at all (not running / no /api/tts): browser voice for a minute
 /** How many decoded clips stay in memory; the oldest is dropped (and its object URL revoked) past this. */
 export const PRO_CACHE_MAX = 40
@@ -146,6 +164,7 @@ async function speakPro(text: string, rate: number, onWord: ((i: number) => void
   // Evicted while we waited (many prefetches at once): play from the Blob with a fresh URL, freed after.
   const fresh = pro.revoked ? URL.createObjectURL(pro.blob) : ''
   const el = new Audio(fresh || pro.url)
+  hearLips(el)
   audio = el
   playingUrl = fresh || pro.url
   const idx = tokenIndexes(text, pro.words)

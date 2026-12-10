@@ -73,7 +73,7 @@ export const Bar = ({ value, label, className = '' }: { value: number; label: st
   </div>
 )
 
-/** What Noor says: a white speech bubble with a tail pointing down to her. */
+/** What Ava says: a white speech bubble with a tail pointing down to her. */
 export const Bubble = ({ children, className = '' }: { children: ReactNode; className?: string }) => (
   <div className={`relative w-fit max-w-[16rem] rounded-[1.25rem] bg-sheet px-4 py-2.5 text-[15px] font-semibold leading-snug text-ink shadow-[0_8px_20px_rgb(30_45_140/.12)] ${className}`}>
     {children}

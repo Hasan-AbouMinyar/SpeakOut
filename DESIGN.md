@@ -40,13 +40,13 @@ Colour meanings never change: act-blue = action and progress; violet `listen` = 
 - **No page scrolls. One screen, one job.** Every screen is `h-dvh`, with at most one inner scroll area.
 - **Short screens** (`short:` variant, height ≤ 640px, e.g. 360×640 or a phone on its side): drop stickers first, then shrink Mimo; never shrink the English line.
 - **Phone** (`src/shell/Shell.tsx`): large Outfit/Readex title, content, a floating white pill nav (icons only, current tab in a dark ink circle, the call as a glowing periwinkle circle in the middle).
-- **Laptop**: a white rail (mini Mimo + brand, nav items with `act-soft` active state, a pastel "call Noor" card at the bottom) and the page beside it.
+- **Laptop**: a white rail (mini Mimo + brand, nav items with `act-soft` active state, a pastel "call Ava" card at the bottom) and the page beside it.
 - Tabs: **Today** (blue stage: bubble, Mimo, next step title, white "ابدأ"; the rest of the plan as pastel cards; laptop adds two figure cards), **Practice** (five pastel cards, the call card large), **Progress** (three pastel figure tiles, segmented skills/runs), **Settings** (grouped list with pastel icon tiles).
 - Quiz options follow the kit's `.option`: 64px tall, 2px border, a numbered key square that turns green/red. Dictation: Mimo + a speech bubble for the instruction, and a pastel result card (mint / yellow / pink) with Mimo reacting.
 
-## Noor (the companion), drawn as a robot
+## Ava (the companion), drawn as a robot
 - One SVG drawing (`src/companion/MimoBall.tsx`; animated by `src/companion/Companion.tsx`; colours from the `.mimo*` tokens in index.css): a matte deep-blue robot, big rounded head with a black screen, one ear disc with a fin, a small body with arms and legs. The face is white light on the screen: half-dome eyes (round when wide, arcs when happy, low domes when sleepy) that move with her gaze, soft pink cheeks, a white mouth. Scales with font-size (size = 10em). Replaced the periwinkle Mimo blob on 2026-12-10 at the owner's request.
-- Body colour comes from `--mimo-a/b/c` (light → mid → deep) plus `--mimo-shade` and `--mimo-glow`. **Noor is always the default blue**; `.mimo--pink | yellow | mint | orange | lilac` are for roleplay characters only.
+- Body colour comes from `--mimo-a/b/c` (light → mid → deep) plus `--mimo-shade` and `--mimo-glow`. **Ava is always the default blue**; `.mimo--pink | yellow | mint | orange | lilac` are for roleplay characters only.
 - **No sad face is shown anywhere.** A correction never changes her face.
 - Moods map to faces: idle/listening → smile, thinking → flat mouth + eyes up, speaking → mouth opens with her voice level, happy/proud → joy (closed-arc eyes, big open smile), concerned → sad, surprised → wow. Hops on joy/surprise, wobbles on concern, nods while you talk, floats otherwise. Blinks; pupils follow your pointer when calm, glance around otherwise. `onBlue` deepens her shadow on the stage.
 - Feelings come from `src/domain/companion/mood.ts` (pure, tested):
@@ -56,15 +56,15 @@ Colour meanings never change: act-blue = action and progress; violet `listen` = 
 - Where she appears: Today stage, the laptop rail, live-call picker and call, dictation prompt and result.
 
 ## Motion
-Kept from before: screens enter (rise + unblur), lists stagger, earned things spring, wrong things shake twice. Noor/Mimo is the one living element; pastel cards spring-tilt on hover. Everything respects `prefers-reduced-motion`.
-- **Mic open = stillness.** A task screen sets `data-mic="open"` while recording or in a call; `.deco` animations pause (`[data-mic=open] .deco`). Only the input halo and Noor's voice rings move.
+Kept from before: screens enter (rise + unblur), lists stagger, earned things spring, wrong things shake twice. Ava/Mimo is the one living element; pastel cards spring-tilt on hover. Everything respects `prefers-reduced-motion`.
+- **Mic open = stillness.** A task screen sets `data-mic="open"` while recording or in a call; `.deco` animations pause (`[data-mic=open] .deco`). Only the input halo and Ava's voice rings move.
 
 ## Correction policy (when and how we correct)
 From 05-learning-science §A.8 (Lyster & Saito 2010: prompts beat recasts, most of all in free speech). One rule per context:
 
 | Context | How we correct |
 |---|---|
-| **During a conversation** (the call, free talk) | **Recast only**: Noor says it the natural way and keeps going. Fluency and calm first: no correction panel, no sound, no worried face, no score. Mistakes are logged silently. |
+| **During a conversation** (the call, free talk) | **Recast only**: Ava says it the natural way and keeps going. Fluency and calm first: no correction panel, no sound, no worried face, no score. Mistakes are logged silently. |
 | **After the conversation** (call review, Retell) | **Prompt first**: "جرّب تقولها أحسن — شوف الفعل" (a hint at *what* to fix, not the answer) → **one** chance to fix it yourself → then the model answer. A self-fix counts as *uptake* and is shown as «صلّحتها بروحك». At most ~3 corrections per review. |
 | **Drills** (Recall, sounds, dictation) | Immediate, explicit feedback, as today. |
 

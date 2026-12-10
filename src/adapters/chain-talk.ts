@@ -1,13 +1,13 @@
 // Adapter: «مكالمة خفيفة» (level B, 06 §6.2) — chain-core wired to parts we already have, nothing new to pay for:
 //   ear   = the browser recognizer (lib/speech) while the recorder runs; if it heard nothing → the Judge (Gemini → Groq)
-//   brain = askJSON (Gemini chain → Groq) with Nour's composed instruction + the last 12 turns
+//   brain = askJSON (Gemini chain → Groq) with Ava's composed instruction + the last 12 turns
 //   voice = lib/voice (edge-tts → speechSynthesis), sentence by sentence
 // 5E trial (flag `sttLocalMoonshine`, OFF by default): with no Web Speech (Firefox/Safari), the clip is first
 // transcribed on the device by Moonshine; an empty/failed local pass still goes to the Judge as before.
 import { askJSON } from '../lib/gemini'
 import { micStream } from '../lib/mic'
 import { LiveSpeech, Recorder, speechSupported } from '../lib/speech'
-import { prefetchSpeech, speak, stopSpeaking } from '../lib/voice'
+import { prefetchSpeech, speak, stopSpeaking, voiceMouth } from '../lib/voice'
 import { judge } from './judge'
 import { moonshineMaxTokens, moonshineModel, readFlags, wantsLocalStt, type Flags } from '../lib/flags'
 import { CHAIN_SCHEMA, makeChainTalk, THINK_TIMEOUT_MS, type ChainReply, type Ear } from './chain-core'
@@ -106,4 +106,5 @@ export const chainTalk: SpeechToSpeech = makeChainTalk({
   hush: stopSpeaking,
   warm: (text, voice) => prefetchSpeech(text, 1, voice),
   ear: webEar,
+  mouth: voiceMouth,
 })

@@ -17,7 +17,7 @@ export const SCENES = {
   listenTry: { g: 'lilac', a: 'pink', label: 'اسمع وجرّب', p: [['ear', 150, 96, 104, -6, 'f'], ['headphones', 244, 118, 66, 10, 'p'], ['wave', 76, 70, 54, -8, 'p']] },
   speak: { g: 'pink', a: 'blue', label: 'احكي', p: [['mic', 156, 96, 108, 6, 'f'], ['chat', 74, 112, 66, -8, 'p'], ['wave', 246, 72, 52, 10, 'p']] },
   takeAway: { g: 'peach', a: 'mint', label: 'خذ معاك', p: [['bag', 156, 98, 104, -4, 'f'], ['cards', 244, 112, 62, 10, 'p'], ['star', 78, 72, 42, -12, 'p']] },
-  talk: { g: 'blue', a: 'lilac', label: 'احكي مع نور', p: [['chat', 158, 94, 112, 0, 'f'], ['mic', 70, 120, 56, -10, 'p'], ['heart', 250, 70, 44, 12, 'p']] },
+  talk: { g: 'blue', a: 'lilac', label: 'احكي مع إيفا', p: [['chat', 158, 94, 112, 0, 'f'], ['mic', 70, 120, 56, -10, 'p'], ['heart', 250, 70, 44, 12, 'p']] },
   listenRead: { g: 'lilac', a: 'yellow', label: 'اسمع واقرأ', p: [['bookOpen', 156, 100, 112, 0, 'f'], ['headphones', 74, 76, 56, -12, 'p'], ['music', 248, 76, 50, 10, 'p']] },
   sounds: { g: 'mint', a: 'pink', label: 'الأصوات', p: [['mouth', 156, 96, 108, 0, 'f'], ['wave', 248, 120, 56, 8, 'p'], ['ear', 74, 78, 48, -10, 'p']] },
   map: { g: 'mint', a: 'sky', label: 'خريطتي', p: [['map', 154, 98, 112, -4, 'f'], ['pin', 244, 70, 54, 10, 'p'], ['compass', 76, 124, 52, -8, 'p']] },
@@ -38,7 +38,7 @@ const BLOB_TR = 'M246,18c22,-10 50,0 54,22s-14,40 -36,38s-38,-50 -18,-60z'
 const BLOB_BL = 'M22,140c10,-22 44,-26 60,-10s8,46 -18,52s-52,-20 -42,-42z'
 const STAR4 = (x: number, y: number, r: number) => `M${x},${y - r}q${r * .18},${r * .82} ${r},${r}q${-r * .82},${r * .18} ${-r},${r}q${-r * .18},${-r * .82} ${-r},${-r}q${r * .82},${-r * .18} ${r},${-r}z`
 const SPARKS: [number, number, number][] = [[40, 38, 9], [282, 150, 8], [214, 26, 5], [58, 172, 5], [292, 92, 4]]
-const CONF = ['#FF5A5F', '#FFCC33', '#4A63EE', '#5FD49A', '#B193FF', '#FF8A3D']
+const CONF = ['#2449b8', '#94a3b8', '#1e3a8a', '#cbd5e1', '#5f7fd0', '#64748b'] // formal: blues and slates only
 const v = (name: string) => ({ fill: `var(--color-${name})` })
 const vd = (d: number): CSSProperties => ({ ['--d' as string]: `${d}s` })
 
@@ -60,7 +60,7 @@ export function Scene({ name, size = 320, className = '', style }: { name: Scene
         <path className="art-b" d={BLOB_BL} style={{ ...mix(s.a, 70), ...vd(-6) }} />
         <path className="art-b" d={BLOB_MAIN} style={mix(s.g, 45)} />
         <ellipse cx="160" cy="166" rx="92" ry="9" fill="rgba(20,30,90,.08)" />
-        {SPARKS.map(([x, y, r], i) => <path key={i} className="art-s" d={STAR4(x, y, r)} style={{ fill: i % 2 ? `color-mix(in srgb, var(--color-p-${s.a}) 35%, #fff)` : 'var(--color-ambush)', ...vd(i * .45) }} />)}
+        {SPARKS.map(([x, y, r], i) => <path key={i} className="art-s" d={STAR4(x, y, r)} style={{ fill: i % 2 ? `color-mix(in srgb, var(--color-p-${s.a}) 35%, #fff)` : 'color-mix(in srgb, var(--color-act) 35%, transparent)', ...vd(i * .45) }} />)}
         {s.confetti && Array.from({ length: 22 }, (_, i) => {
           const x = 14 + ((i * 53) % 292), y = 12 + ((i * 37) % 120), w = i % 3 ? 7 : 5
           return <rect key={i} className="art-c" x={x} y={y} width={w} height={i % 2 ? 11 : 6} rx="1.5" fill={CONF[i % CONF.length]}

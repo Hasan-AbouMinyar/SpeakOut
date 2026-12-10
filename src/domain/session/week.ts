@@ -96,7 +96,7 @@ const fromB2 = (b: Band | null | undefined) => rank(b) >= BANDS.indexOf('B2')
 /** Worked examples fade after this many successes in one mode (Kalyuga's expertise reversal, 05 §A.19). */
 export const WORKED_FADE_AFTER = 3
 
-/** Show Noor's model turn before a Talk mode? Only while that mode has fewer than 3 successes. */
+/** Show Ava's model turn before a Talk mode? Only while that mode has fewer than 3 successes. */
 export const showWorkedExample = (successes: Readonly<Record<string, number>>, mode: string) => (successes[mode] ?? 0) < WORKED_FADE_AFTER
 
 /** The Arabic meaning: shown up to B1, from B2 behind the «المعنى» chip. Unknown level → shown. */

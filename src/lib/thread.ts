@@ -9,7 +9,7 @@ export type { SessionThread }
 
 /**
  * Build today's thread. `theme`: this week's theme when there is one; otherwise your first interest.
- * Facts are marked used (they are about to be put in Nour's instructions) — call it when the session starts.
+ * Facts are marked used (they are about to be put in Ava's instructions) — call it when the session starts.
  */
 export async function buildThread({ interests = '', theme = null }: { interests?: string; theme?: string | null } = {}): Promise<SessionThread> {
   const band = await currentBand()
