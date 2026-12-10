@@ -217,7 +217,9 @@ span.en { display: inline-block; }
     transition: transform .3s var(--ease-spring), box-shadow .3s var(--ease-out); }
   .fun-card:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 10px 24px rgb(15 23 42 / .10); }
   .fun-card:active:not(:disabled) { transform: scale(.98); }
-  .fun-card .illo-pop { position: absolute; inset-inline-end: .9rem; top: 50%; translate: 0 -50%; transition: transform .45s var(--ease-spring); pointer-events: none; }
+  /* the card's small mark: one size, in the bottom corner, never over the text */
+  .fun-card .illo-pop { position: absolute; inset-inline-end: .9rem; bottom: .9rem; transition: transform .45s var(--ease-spring); pointer-events: none; }
+  .fun-card .illo-pop > .deco { width: 2.25rem !important; height: 2.25rem !important; }
   .fun-card:hover .illo-pop { transform: scale(1.04); }
   .sticker { display: inline-flex; vertical-align: middle; }
   /* The main button: a pill with a soft glow. */

@@ -1,9 +1,11 @@
 // Practice (R3.3, VISUAL-9, 06 §5.3): four doors — احكي، اسمع واقرأ، راجع، الأصوات. One tap opens one surface.
-// Phone 2×2, laptop four in a row. «راجع» carries a min(due, 12) badge. Today's pick (the session's next station)
-// wears a ring and a «اختيار اليوم» tag. Write is not a door (C-1). Each door is a pastel card with its hero scene;
-// two doors hold a quiet second way in (Retell ×3, videos & podcasts) so every surface is ≤2 taps away.
+// Learning-app layout: today's pick first, as a feature card with Ava and one «ابدأ»; then the four doors as compact
+// rows (activity tile, title, one line, a badge for due reviews, an arrow). «راجع» carries a min(due, 12) badge.
+// Write is not a door (C-1). Two doors hold a quiet second way in (Retell ×3, videos & podcasts): ≤2 taps to anything.
 import { useLiveQuery } from 'dexie-react-hooks'
-import { Scene, type SceneName } from '../art'
+import { IconTile } from '../art/scenes'
+import Companion from '../companion/Companion'
+import type { IlloKind } from '../Illo'
 import { loadToday, nextStep, nodeOf, type Node } from '../lib/learner'
 import { REVIEW_CAP } from '../review/rules'
 import { reviewDueCount } from '../review/sources'
@@ -11,13 +13,13 @@ import { Page } from '../shell/Shell'
 import { doneToday, type State } from '../lib/store'
 
 export type PracticeId = 'talk' | 'retell' | 'listen' | 'immerse' | 'recall' | 'sounds'
-type Door = { id: PracticeId; title: string; line: string; scene: SceneName; bg: string; node: Node | 'drill'; extra?: { id: PracticeId; label: string } }
+type Door = { id: PracticeId; title: string; line: string; icon: IlloKind; node: Node | 'drill'; extra?: { id: PracticeId; label: string } }
 
 const DOORS: Door[] = [
-  { id: 'talk', title: 'احكي', line: 'مع إيفا على اللي تبيه', scene: 'talk', bg: 'bg-p-sky', node: 'talk', extra: { id: 'retell', label: 'جولة سريعة ×3' } },
-  { id: 'listen', title: 'اسمع واقرأ', line: 'قصص بمستواك، سطر بسطر', scene: 'listenRead', bg: 'bg-p-lilac', node: 'input', extra: { id: 'immerse', label: 'فيديو وبودكاست' } },
-  { id: 'recall', title: 'راجع', line: 'ترجع الكلمات قبل ما تنساها', scene: 'review', bg: 'bg-p-mint', node: 'recall' },
-  { id: 'sounds', title: 'الأصوات', line: 'اسمع الفرق وقوله واضح', scene: 'sounds', bg: 'bg-p-peach', node: 'drill' },
+  { id: 'talk', title: 'احكي', line: 'مع إيفا على اللي تبيه', icon: 'chat', node: 'talk', extra: { id: 'retell', label: 'جولة سريعة ×3' } },
+  { id: 'listen', title: 'اسمع واقرأ', line: 'قصص بمستواك، سطر بسطر', icon: 'books', node: 'input', extra: { id: 'immerse', label: 'فيديو وبودكاست' } },
+  { id: 'recall', title: 'راجع', line: 'ترجع الكلمات قبل ما تنساها', icon: 'loop', node: 'recall' },
+  { id: 'sounds', title: 'الأصوات', line: 'اسمع الفرق وقوله واضح', icon: 'mouth', node: 'drill' },
 ]
 
 export default function Practice({ state, hasKey, onOpen, can }: {
@@ -31,37 +33,60 @@ export default function Practice({ state, hasKey, onOpen, can }: {
   const cur = day ? nextStep(day.plan, doneToday(state)) : null
   const pick: Door['node'] | null = cur ? (cur.id === 'drill' ? 'drill' : nodeOf(cur.id)) : null
 
+  const feature = DOORS.find(d => d.node === pick) ?? null
+
   return (
     <Page title="تمارين">
-      <ul className="stagger grid h-full grid-cols-2 grid-rows-2 gap-3 md:grid-cols-4 md:grid-rows-1 md:gap-5">
-        {DOORS.map((d, i) => {
-          const today = pick === d.node
-          const badge = d.id === 'recall' ? Math.min(due, REVIEW_CAP) : 0
-          return (
-            <li key={d.id} style={{ '--i': i } as React.CSSProperties}
-              className={`fun-card relative flex min-h-0 flex-col p-0! ${d.bg} ${today ? 'ring-4 ring-act ring-offset-2 ring-offset-paper' : ''}`}>
-              <button type="button" onClick={() => onOpen(d.id)} disabled={!can(d.id)} aria-describedby={today ? `today-${d.id}` : undefined}
-                className="flex min-h-0 flex-1 cursor-pointer flex-col p-3 text-start disabled:cursor-not-allowed disabled:opacity-50 md:p-5">
-                <span className="flex items-start justify-between gap-2">
-                  <span className="fun block text-xl md:text-2xl">{d.title}</span>
-                  {badge > 0 && <span className="num grid min-w-7 place-items-center rounded-full bg-cta px-2 py-0.5 text-sm font-bold text-on-cta"><span aria-hidden>{badge}</span><span className="sr-only">، {badge} مستحقة للمراجعة</span></span>}
-                </span>
-                <span className="mt-0.5 line-clamp-2 text-sm text-ink/70">{d.line}</span>
-                {today && <span id={`today-${d.id}`} className="mt-1 self-start rounded-full bg-sheet px-2.5 py-0.5 text-xs font-bold text-act">اختيار اليوم</span>}
-                <span className="mt-auto flex min-h-0 justify-center pt-1">
-                  <Scene name={d.scene} size={260} style={{ width: '100%', maxWidth: '16rem', maxHeight: '100%' }} />
-                </span>
+      <div className="mx-auto flex w-full max-w-4xl flex-col gap-4 md:gap-6">
+        <p className="-mt-2 text-muted">اختار كيف تتمرن. كل باب يفتح تمرين واحد.</p>
+
+        {feature && (
+          <section aria-labelledby="pick-title" className="relative flex items-center gap-4 overflow-hidden rounded-[1.75rem] bg-card p-4 shadow-sm ring-1 ring-line md:gap-8 md:p-7">
+            <div className="shrink-0"><Companion mood="happy" size={132} framing="bust" /></div>
+            <div className="min-w-0 flex-1">
+              <p className="text-xs font-bold tracking-wide text-act">اختيار اليوم</p>
+              <h2 id="pick-title" className="fun mt-1 text-2xl md:text-3xl">{feature.title}</h2>
+              <p className="mt-1 text-sm text-muted md:text-base">{feature.line}</p>
+              <button type="button" onClick={() => onOpen(feature.id)} disabled={!can(feature.id)}
+                className="press mt-4 min-h-11 cursor-pointer rounded-full bg-cta px-6 font-semibold text-on-cta disabled:cursor-not-allowed disabled:opacity-50">
+                ابدأ
               </button>
-              {d.extra && (
-                <button type="button" onClick={() => onOpen(d.extra!.id)} disabled={!can(d.extra.id)}
-                  className="press mx-3 mb-3 min-h-10 shrink-0 cursor-pointer truncate rounded-full bg-sheet/80 px-3 text-sm font-semibold text-act disabled:cursor-not-allowed disabled:opacity-50 md:mx-5 md:mb-5">
-                  {d.extra.label}
+            </div>
+          </section>
+        )}
+
+        <ul className="stagger grid gap-3 md:grid-cols-2 md:gap-4">
+          {DOORS.map((d, i) => {
+            const badge = d.id === 'recall' ? Math.min(due, REVIEW_CAP) : 0
+            return (
+              <li key={d.id} style={{ '--i': i } as React.CSSProperties}
+                className="rounded-3xl bg-card shadow-sm ring-1 ring-line transition-shadow hover:shadow-md">
+                <button type="button" onClick={() => onOpen(d.id)} disabled={!can(d.id)}
+                  className="flex w-full cursor-pointer items-center gap-4 p-4 text-start disabled:cursor-not-allowed disabled:opacity-50 md:p-5">
+                  <IconTile kind={d.icon} size={52} />
+                  <span className="min-w-0 flex-1">
+                    <span className="flex items-center gap-2">
+                      <span className="fun text-lg md:text-xl">{d.title}</span>
+                      {pick === d.node && <span className="rounded-full bg-act-soft px-2 py-0.5 text-[11px] font-bold text-act">اليوم</span>}
+                    </span>
+                    <span className="mt-0.5 block truncate text-sm text-muted">{d.line}</span>
+                  </span>
+                  {badge > 0 && <span className="num grid min-w-7 place-items-center rounded-full bg-cta px-2 py-0.5 text-sm font-bold text-on-cta"><span aria-hidden>{badge}</span><span className="sr-only">، {badge} مستحقة للمراجعة</span></span>}
+                  <svg aria-hidden="true" viewBox="0 0 24 24" className="size-5 shrink-0 text-muted rtl:-scale-x-100"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
                 </button>
-              )}
-            </li>
-          )
-        })}
-      </ul>
+                {d.extra && (
+                  <div className="border-t border-line px-4 py-2.5 md:px-5">
+                    <button type="button" onClick={() => onOpen(d.extra!.id)} disabled={!can(d.extra.id)}
+                      className="cursor-pointer text-sm font-semibold text-act hover:underline disabled:cursor-not-allowed disabled:opacity-50">
+                      {d.extra.label}
+                    </button>
+                  </div>
+                )}
+              </li>
+            )
+          })}
+        </ul>
+      </div>
     </Page>
   )
 }

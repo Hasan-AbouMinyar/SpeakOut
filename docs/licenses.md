@@ -28,25 +28,3 @@ added by a person **after** reading the licence wording at the source. `ngsl` an
   (https://phosphoricons.com, npm `@phosphor-icons/core`). Copied by `scripts/icons.mjs`; drawn in one colour by CSS.
 - `public/robot/*.webp` and the live 3D Ava (`src/companion/robot3d.ts`) — built for this app from a procedural
   three.js model. three.js © three.js authors, **MIT** (shipped in a lazy chunk).
-- `public/objects/*.webp` — the big scene pictures: real objects rendered for this app (studio light, cut out, soft
-  shadow) from **Poly Haven** 3D models, **CC0** (public domain: no attribution required; credited here with thanks).
-  Tools in `scripts/objects/`.
-
-| scene | model | authors |
-|---|---|---|
-| `today` | [Alarm Clock 01](https://polyhaven.com/a/alarm_clock_01) | Yann Kervran, James Ray Cock |
-| `think` | [Lightbulb 01](https://polyhaven.com/a/lightbulb_01) | Josh Dean |
-| `listenTry` | [Portable Cassette Player](https://polyhaven.com/a/portable_cassette_player) | Mateusz Sadek |
-| `speak` | [Megaphone 01](https://polyhaven.com/a/Megaphone_01) | Ethan Simon-Law |
-| `takeAway` | [Binder Notebook](https://polyhaven.com/a/binder_notebook) | DaDrood |
-| `talk` | [Tea Set 01](https://polyhaven.com/a/tea_set_01) | James Ray Cock, Rico Cilliers, Jurita Burger |
-| `listenRead` | [Book Encyclopedia Set 01](https://polyhaven.com/a/book_encyclopedia_set_01) | John Malcolm |
-| `sounds` | [Boombox](https://polyhaven.com/a/boombox) | Thomas Paul Mouilleron |
-| `map` | [Seadogs Compass](https://polyhaven.com/a/seadogs_compass) | Benny Weimer |
-| `review` | [Postcard Set 01](https://polyhaven.com/a/postcard_set_01) | James Ray Cock, Jurita Burger |
-| `welcome` | [Vintage Suitcase](https://polyhaven.com/a/vintage_suitcase) | Maximilian Schuster |
-| `empty` | [Potted Plant 01](https://polyhaven.com/a/potted_plant_01) | Rico Cilliers |
-| `rest` | [Wooden Lantern 01](https://polyhaven.com/a/wooden_lantern_01) | James Ray Cock |
-| `offline` | [Classic Laptop](https://polyhaven.com/a/classic_laptop) | Arrangemonk |
-| `error` | [Magnifying Glass 01](https://polyhaven.com/a/magnifying_glass_01) | Nazar Borodavka |
-| `finish` | [Brass Goblets](https://polyhaven.com/a/brass_goblets) | Tina |

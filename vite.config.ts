@@ -3,6 +3,7 @@ import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 import { fileURLToPath } from 'node:url'
 import { join } from 'node:path'
+import { existsSync } from 'node:fs'
 import { EDGE_VOICES, makeTts, ttsStats } from './server/tts'
 import { modelMirror, modelsRoute } from './server/models'
 import { apiGuard, liveTokenRoute, readBody } from './server/live'
@@ -16,6 +17,11 @@ const TTS_MAX_BYTES = 16 * 1024
 // this dev server adds the key and forwards: Gemini (required) and Groq (optional backup engine).
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, root, '')
+  // After a pull that added a library, the dev server fails with "Failed to resolve import".
+  // Say the real fix up front.
+  if (!existsSync(join(root, 'node_modules', 'three', 'package.json'))) {
+    console.warn('\n  ⚠ Missing packages (three). Run: npm install\n')
+  }
   const key = env.GEMINI_API_KEY || ''
   const groq = env.GROQ_API_KEY || ''
   return {

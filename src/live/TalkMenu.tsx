@@ -4,7 +4,8 @@
 import { useSyncExternalStore } from 'react'
 import Companion from '../companion/Companion'
 import { Illo } from '../Illo'
-import { Backdrop, Scene } from '../art'
+import { Backdrop } from '../art'
+import { IconTile } from '../art/scenes'
 import type { TalkMenuProps } from './talkStage.types'
 
 const LG = '(min-width: 1024px)'
@@ -35,7 +36,6 @@ export function TalkMenu({ onStartOpen, topics = [], onTopic, scenarios = [], on
 
         {/* Hero: the main action */}
         <section className="hero relative overflow-hidden flex-1 min-h-0 max-h-[460px] flex flex-col lg:flex-row items-center justify-center gap-3 lg:gap-8 p-5 lg:p-8">
-          <Scene name="talk" size={200} className="absolute -bottom-6 -start-6 opacity-25 pointer-events-none hidden sm:block" />
           <div className="relative shrink-0"><Companion mood="happy" size={wide ? 200 : 130} framing="bust" onBlue /></div>
           <div className="relative flex flex-col items-center lg:items-start text-center lg:text-start gap-3">
             <p className="text-2xl lg:text-3xl font-extrabold leading-tight">{greeting ?? 'عن شنو تبي تحكي اليوم؟'}</p>
@@ -75,12 +75,10 @@ export function TalkMenu({ onStartOpen, topics = [], onTopic, scenarios = [], on
               lg:mx-0 lg:grid lg:grid-cols-[repeat(auto-fit,minmax(9.5rem,1fr))] lg:overflow-visible lg:px-0 lg:snap-none">
               {scenarios.map(s => (
                 <button key={s.id} type="button" disabled={off} onClick={() => onScenario?.(s)}
-                  className="fun-card snap-start shrink-0 w-40 h-28 lg:w-auto lg:min-w-0 lg:h-32 flex flex-col justify-start disabled:opacity-60"
-                  style={{ background: pastel(s.tone) }}>
-                  <span className="font-extrabold text-base leading-tight">{s.ar}</span>
-                  <span dir="ltr" lang="en" className="text-xs text-[var(--color-muted)] text-right">{s.en}</span>
-                  {s.minutes != null && s.minutes > 0 && <span className="text-xs text-[var(--color-muted)] mt-1">{s.minutes} د</span>}
-                  <span className="illo-pop"><Illo kind={s.illo} size={64} tilt={-8} /></span>
+                  className="snap-start shrink-0 w-44 lg:w-auto lg:min-w-0 flex flex-col items-start gap-2 rounded-3xl bg-[var(--color-card)] p-4 text-start shadow-sm ring-1 ring-[var(--color-line)] transition-shadow hover:shadow-md disabled:opacity-60">
+                  <IconTile kind={s.illo} size={40} />
+                  <span className="mt-1 font-extrabold text-base leading-tight">{s.ar}</span>
+                  <span dir="ltr" lang="en" className="text-xs text-[var(--color-muted)]">{s.en}{s.minutes != null && s.minutes > 0 ? ` · ${s.minutes} min` : ''}</span>
                 </button>
               ))}
             </div>

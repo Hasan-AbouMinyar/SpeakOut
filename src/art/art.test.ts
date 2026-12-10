@@ -4,7 +4,7 @@ import { gzipSync } from 'node:zlib'
 import { existsSync, readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { ALL_ILLO_KINDS, ILLO_KINDS, Illo } from '../Illo'
-import { Scene, SCENE_NAMES, SCENES, NODE_SCENE } from './scenes'
+import { IconTile, Scene, SCENE_NAMES, SCENES, NODE_SCENE } from './scenes'
 import { Backdrop } from './Backdrop'
 import { Confetti } from './Confetti'
 
@@ -33,13 +33,23 @@ describe('art kit', () => {
     for (const n of SCENE_NAMES) expect(SCENES[n].label.length).toBeGreaterThan(0)
   })
 
-  it.each(SCENE_NAMES)('scene %s is a hidden cut-out object with a file in public/objects', name => {
+  it.each(SCENE_NAMES)('scene %s is hidden decoration: an icon tile with a real icon, or Ava', name => {
     const h = html(createElement(Scene, { name, size: 200 }))
     expect(h).toContain('aria-hidden="true"')
     expect(h).toMatch(/class="deco/)
-    expect(h).toContain(`objects/${name}.webp`)
-    expect(h).not.toMatch(/NaN|undefined|http/)
-    expect(existsSync(new URL(`../../public/objects/${name}.webp`, import.meta.url))).toBe(true)
+    expect(h).toContain(`data-scene="${name}"`)
+    expect(h).not.toMatch(/NaN|undefined|http|objects\//)
+    const look = SCENES[name] as { icon?: string; ava?: string }
+    if (look.icon) expect(existsSync(new URL(`../../public/icons/${look.icon}.svg`, import.meta.url))).toBe(true)
+    else expect(look.ava).toBeTruthy()
+  })
+
+  it('draws an activity tile as a white icon on the blue tile', () => {
+    const h = html(createElement(IconTile, { kind: 'mic', size: 50 }))
+    expect(h).toContain('aria-hidden="true"')
+    expect(h).toContain('icons/mic.svg')
+    expect(h).toContain('#fff')
+    expect(h).toContain('border-radius:14px')
   })
 
   it('animations only exist under reduced-motion: no-preference', () => {

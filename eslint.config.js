@@ -3,7 +3,7 @@ import tseslint from 'typescript-eslint'
 import reactHooks from 'eslint-plugin-react-hooks'
 
 export default tseslint.config(
-  { ignores: ['dist', 'node_modules', '.tts-cache', '.model-cache', 'scripts/robot', 'scripts/objects'] },
+  { ignores: ['dist', 'node_modules', '.tts-cache', '.model-cache', 'scripts/robot'] },
   js.configs.recommended,
   ...tseslint.configs.recommended,
   {

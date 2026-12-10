@@ -1,13 +1,21 @@
 # Changelog
 
+## 2026-12-10 — Learning-app redesign of the pictures, Practice and the talk menu
+
+- Activities are marked by one clear tile (rounded blue square, white icon), the same tile everywhere, like the
+  big learning apps; feelings (welcome, finish, rest, oops, empty) are shown by Ava herself, live 3D, in that mood.
+  The cut-out object pictures are gone.
+- Practice: today's pick is one feature card with Ava and a start button; the other activities are a clean list of
+  rows (tile, title, one line, chevron) instead of tall cards with a small picture.
+- Talk menu: scenario cards no longer put text over the icon.
+- If a pull adds a library and `npm install` wasn't run, the dev server now says so.
+
 ## 2026-12-10 — Ava in live 3D, real photos, one-colour icons
 
 - Ava is now a real 3D model in the page (three.js, loaded on its own after the first screen): drag her to turn her
   all the way round; she comes back to face you. Her face, expressions and lip shapes are painted live on her screen
   glass (`src/companion/robot3d.ts`; the shapes are shared with the static picture in `src/companion/faceArt.ts`).
   Without WebGL the static render shows, as before.
-- The big pictures are real objects, cut out with a soft studio shadow (product-shot style), rendered from free
-  Poly Haven 3D models (CC0) in Ava's light (`scripts/objects/`, `public/objects/`).
 - The small pictures are Phosphor line icons (MIT) in the one accent colour, instead of the colourful 3D emoji.
 
 ## 2026-12-10 — SpeakOut, Ava in 3D, a calmer look
