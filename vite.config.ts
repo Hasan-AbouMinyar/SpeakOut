@@ -3,7 +3,7 @@ import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 import { fileURLToPath } from 'node:url'
 import { join } from 'node:path'
-import { existsSync } from 'node:fs'
+import { ensureDeps } from './scripts/ensure-deps.mjs'
 import { EDGE_VOICES, makeTts, ttsStats } from './server/tts'
 import { modelMirror, modelsRoute } from './server/models'
 import { apiGuard, liveTokenRoute, readBody } from './server/live'
@@ -17,10 +17,9 @@ const TTS_MAX_BYTES = 16 * 1024
 // this dev server adds the key and forwards: Gemini (required) and Groq (optional backup engine).
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, root, '')
-  // After a pull that added a library, the dev server fails with "Failed to resolve import".
-  // Say the real fix up front.
-  const noThree = !existsSync(join(root, 'node_modules', 'three', 'package.json'))
-  if (noThree) console.warn('\n  ⚠ three.js is missing, so Ava shows as a still picture. Run: npm install, then restart npm run dev\n')
+  // After a pull that added a library: install it now, before anything tries to import it.
+  const noThree = mode !== 'test' && ensureDeps(root).includes('three')
+  if (noThree) console.warn('\n  ⚠ three.js is still missing, so Ava shows as a still picture. Run: npm install\n')
   const key = env.GEMINI_API_KEY || ''
   const groq = env.GROQ_API_KEY || ''
   return {
