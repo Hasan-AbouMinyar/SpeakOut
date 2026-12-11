@@ -1,4 +1,7 @@
 import { describe, expect, it } from 'vitest'
+import { readFileSync } from 'node:fs'
+import { cefrTableOf, levelOf as cefrLevelOf, type CefrFile } from '../../lib/cefrWords'
+import { rangeOf as lexRange } from './lexis'
 import { bandOf, fuse, interp } from './cefr'
 import { contentLevel, fluencyOfCall, mastery, measured, overall, weakest, type Mastery } from './mastery'
 import { mistakeMap } from './mistakes'
@@ -104,5 +107,25 @@ describe('one level (ADR-006)', () => {
     expect(contentLevel('A1')).toBe('A2')
     expect(contentLevel('B2')).toBe('B2')
     expect(contentLevel('C2')).toBe('C1')
+  })
+})
+
+describe('lexis from the range of your own words (CEFR-J)', () => {
+  const table = cefrTableOf(JSON.parse(readFileSync(new URL('../../content/cefr.json', import.meta.url), 'utf8')) as CefrFile)
+  const rangeOf = lexRange(w => cefrLevelOf(w, table))
+  const basic = 'it is good and very nice and the thing is big and good so i think it is good'
+  const rich = 'honestly the proposal seems impressive although the deadline is tricky so we should negotiate a realistic budget'
+  const base = { now: NOW, reads: [], diagnostic: null, phrasesActive: 0 }
+
+  it('two error-free speakers differ by the words they choose', () => {
+    const a = mastery({ ...base, calls: [call(NOW, 25, 120, basic)], rangeOf }).lexis!
+    const b = mastery({ ...base, calls: [call(NOW, 25, 120, rich)], rangeOf }).lexis!
+    expect(a.sources).toContain('range')
+    expect(b.value).toBeGreaterThan(a.value + 1)
+  })
+
+  it('without the table, lexis still comes from mistakes only (as before)', () => {
+    const m = mastery({ ...base, calls: [call(NOW, 25, 120, basic)] }).lexis!
+    expect(m.sources).toEqual(['calls'])
   })
 })

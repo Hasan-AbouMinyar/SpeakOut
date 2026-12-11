@@ -372,6 +372,7 @@ function Credits() {
       <ul className="space-y-1.5 text-muted">
         <li>الصور: <span className="en" dir="ltr" lang="en">Ava: three.js (MIT) · icons: Phosphor (MIT)</span></li>
         <li>قوائم الكلمات: <span className="en" dir="ltr" lang="en">NGSL / NAWL (Browne, Culligan &amp; Phillips), <a className="underline" href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noreferrer">CC BY-SA 4.0</a></span></li>
+        <li>مستويات الكلمات: <span className="en" dir="ltr" lang="en"><a className="underline" href="https://github.com/openlanguageprofiles/olp-en-cefrj" target="_blank" rel="noreferrer">The CEFR-J Wordlist Version 1.5</a>, compiled by Yukio Tono, Tokyo University of Foreign Studies · Octanove Vocabulary Profile C1/C2, <a className="underline" href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noreferrer">CC BY-SA 4.0</a></span></li>
         <li>جمل الأمثلة: <span className="en" dir="ltr" lang="en"><a className="underline" href="https://tatoeba.org" target="_blank" rel="noreferrer">Tatoeba</a>, <a className="underline" href="https://creativecommons.org/licenses/by/2.0/fr/" target="_blank" rel="noreferrer">CC BY 2.0 FR</a></span></li>
       </ul>
     </section>

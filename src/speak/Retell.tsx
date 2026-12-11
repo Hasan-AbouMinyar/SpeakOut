@@ -12,11 +12,12 @@ import MimoBall from '../companion/MimoBall'
 import { showWorkedExample, taskStyle } from '../domain/session/week'
 import { db, markPhrasesUsed, pickTargets, type CallLog } from '../lib/db'
 import { noteWorkedSuccess, workedSuccesses } from '../lib/learner'
-import { phraseUsed } from '../lib/text'
+import { phraseUsed, toWords } from '../lib/text'
 import { speak } from '../lib/voice'
 import { LessonBar } from '../session/LessonBar'
 import { PromptCard } from '../session/PromptCard'
 import { ResultFrame } from '../ui/ResultFrame'
+import { WordRange } from '../learner/WordRange'
 import { TaskAction, TaskScreen } from '../ui/TaskScreen'
 import { useLevel } from '../ui'
 import SpeakTask from './SpeakTask'
@@ -69,7 +70,7 @@ export default function Retell({ topic: given, interests = '', onExit, onDone, n
   const [targets, setTargets] = useState<string[]>([])
   const targetsNow = useRef<string[]>([]) // the take's callbacks may come from an earlier render
   targetsNow.current = targets
-  const [result, setResult] = useState<(RetellResult & { recentWpm: number[]; recentMlr: number[] }) | null>(null)
+  const [result, setResult] = useState<(RetellResult & { recentWpm: number[]; recentMlr: number[]; said: string }) | null>(null)
   const takes = useRef<SpeakTake[]>([])
   const saved = useRef(false)
   const gone = useRef(false)
@@ -122,7 +123,9 @@ export default function Retell({ topic: given, interests = '', onExit, onDone, n
       if (rounds.some(r => r.wpm > 0)) noteWorkedSuccess('retell')
     }
     if (gone.current) return
-    setResult({ topic, rounds, wpm: sum.wpm, mlr: sum.mlr, used, recentWpm: past.wpm, recentMlr: past.mlr })
+    // The words profile reads your fullest round: the same story 3 times would look repetitive by design.
+    const said = heard.map(a => a?.text ?? '').reduce((a, b) => (toWords(b).length > toWords(a).length ? b : a), '')
+    setResult({ topic, rounds, wpm: sum.wpm, mlr: sum.mlr, used, recentWpm: past.wpm, recentMlr: past.mlr, said })
     setPhase('result')
   }
 
@@ -183,7 +186,7 @@ export default function Retell({ topic: given, interests = '', onExit, onDone, n
         did={result.used[0] ? { chunk: result.used[0] } : { strategy: didStrategy }}
         stats={{ fluency: { wpm: result.wpm, mlr: result.mlr, recentWpm: result.recentWpm, recentMlr: result.recentMlr } }}
         canSay={result.used}
-        details={<RoundChart rounds={result.rounds} />}
+        details={<div className="space-y-4"><RoundChart rounds={result.rounds} /><WordRange lines={[result.said]} /></div>}
         next={{ label: nextLabel, onClick: () => (onDone ? onDone(result) : onExit()) }}
         onOther={again} mood="proud" />
     )

@@ -1,4 +1,5 @@
 import { SOUND_PASS, explainIssue, type WordSound } from './lib/phonemes'
+import type { CefrLevel } from './lib/cefrWords'
 import { BulbIcon } from './icons'
 import { ARTICULATION } from './pron/articulation'
 import { SoundGuide } from './pron/MouthGuide'
@@ -42,6 +43,7 @@ export default function WordSheet() {
   const [saying, setSaying] = useState(false)
   const [revealed, setRevealed] = useState(false) // the recall try is judged: the word may show again
   const [bank, setBank] = useState<'idle' | 'saved' | 'had' | 'no'>('idle')
+  const [cefr, setCefr] = useState<CefrLevel | null>(null) // the word's CEFR-J level, when it is listed
   const audio = useRef<HTMLAudioElement | null>(null)
   const reqRef = useRef<WordReq | null>(null)
   reqRef.current = req
@@ -58,6 +60,8 @@ export default function WordSheet() {
     setInfo(cachedWord(word, context ?? '')) // a card the AI already explained once: no new call
     const looked = lookupWord(word)
     looked.then(d => { if (on) setDict(d) })
+    setCefr(null)
+    import('./lib/cefrWords').then(c => c.loadCefr().then(t => { const l = c.levelOf(word, t); if (on && l !== null) setCefr(c.levelName(l)) })).catch(() => {})
     // Hear it the moment you ask: the human recording if the dictionary answers quickly, else the app voice.
     const quick = new Promise<null>(r => setTimeout(() => r(null), 900))
     Promise.race([looked, quick]).then(d => { if (on) hear(d?.audio) })
@@ -164,7 +168,10 @@ export default function WordSheet() {
           <div className="min-w-0" dir="ltr" lang="en">
             {recall ? <div className="en en-display text-5xl font-bold text-line" aria-hidden>? ? ?</div>
               : <div className="en en-display truncate text-5xl font-bold">{req.word}</div>}
-            <div className="en mt-1 h-6 text-lg text-muted">{ipa && !recall ? `/${ipa}/` : ''}</div>
+            <div className="en mt-1 flex h-6 items-center gap-2 text-lg text-muted">
+              {ipa && !recall ? <span>/{ipa}/</span> : null}
+              {cefr && !recall && <span title="مستوى الكلمة (CEFR-J)" className="num rounded-full bg-act-soft px-2 py-px text-xs font-bold text-act">{cefr}</span>}
+            </div>
           </div>
           <button onClick={close} className="press grid size-11 shrink-0 cursor-pointer place-items-center rounded-full text-muted hover:bg-card hover:text-ink" aria-label="إغلاق">
             <svg viewBox="0 0 24 24" className="size-6" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" aria-hidden><path d="M6 6l12 12M18 6 6 18" /></svg>

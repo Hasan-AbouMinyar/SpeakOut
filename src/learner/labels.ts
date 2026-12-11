@@ -10,4 +10,4 @@ export const SKILL_AR: Record<Skill, { name: string; hint: string }> = {
 export const KIND_AR: Record<MistakeKind, string> = {
   grammar: 'قواعد', word: 'كلمة غلط', collocation: 'كلمات ما تمشيش مع بعض', calque: 'ترجمة حرفية من العربي', phrasing: 'صياغة مش طبيعية', pronunciation: 'نطق',
 }
-export const SOURCE_AR: Record<string, string> = { diagnostic: 'اختبار المستوى', calls: 'المكالمات', reading: 'القراءة', phrases: 'العبارات اللي تستعملها' }
+export const SOURCE_AR: Record<string, string> = { diagnostic: 'اختبار المستوى', calls: 'المكالمات', reading: 'القراءة', phrases: 'العبارات اللي تستعملها', range: 'مستوى الكلمات اللي تقولها', runs: 'الحكي المتواصل' }

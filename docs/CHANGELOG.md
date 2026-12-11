@@ -1,5 +1,19 @@
 # Changelog
 
+## 2026-12-11 — Your words, by level (CEFR-J)
+
+- New free data: the **CEFR-J Vocabulary Profile 1.5** (A1–B2, Tono Laboratory, TUFS; free with citation) and the
+  **Octanove C1/C2 profile** (CC BY-SA 4.0): 8,679 words with their CEFR level, 23 KB, loaded only when needed
+  (`scripts/data/build-cefr.ts` → `src/content/cefr.json`, `src/lib/cefrWords.ts`).
+- The level now sees the **range** of your words, not only your mistakes: after each call or retell, the share of
+  your words at B1 and above (lexical sophistication) and how varied they are (MATTR) give a lexis value
+  (`src/domain/learner/lexis.ts`, source «مستوى الكلمات اللي تقولها»). Before, someone saying only "good, big,
+  very" with no slips could score high vocabulary.
+- After a call or a retell, «كلماتك»: your vocabulary level that time, a small chart of A1…C2, your strongest
+  words, and a stronger word for the everyday ones you leaned on (good → impressive, think → suppose…), pitched
+  at your level or one above, one tap to add them to your phrase bank.
+- The word card shows the word's CEFR level next to its IPA.
+
 ## 2026-12-10 — Learning-app redesign of the pictures, Practice and the talk menu
 
 - Activities are marked by one clear tile (rounded blue square, white icon), the same tile everywhere, like the

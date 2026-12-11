@@ -1,7 +1,8 @@
 // What the app knows about your English, skill by skill, from your OWN history (no guessing):
 //   pron     ← reading aloud (sound-level scores) + the diagnostic
 //   fluency  ← live calls: speed, fillers, restarts, turn length + runs (words between pauses) + the diagnostic
-//   lexis    ← word/collocation/literal-translation corrections per 100 words, phrases you now use + diagnostic
+//   lexis    ← word/collocation/literal-translation corrections per 100 words, phrases you now use + diagnostic,
+//              and the RANGE of your own words in calls (which CEFR levels they come from: lexis.ts)
 //   grammar  ← grammar corrections per 100 words in calls + the diagnostic
 // Every source is evidence with a weight; recent evidence counts more. Each skill ends as a CEFR band.
 import { delivery, type Turn } from '../delivery/metrics'
@@ -22,6 +23,9 @@ export type MasteryInput = {
   phrasesActive: number // phrases you own (used yourself, unprompted)
   runs?: RunInput[] // speaking runs: words between pauses (ADR-006: run results reach the level only through here)
   seed?: { band: Band; at: number } | null // the old fixed level, kept as light first evidence (ADR-006)
+  /** Your lines → lexical-range value on the scale, or null (lexis.ts rangeOf with the CEFR-J table). With it, the
+   *  words you choose in calls count toward lexis, not only your mistakes. Passed in so this file stays light. */
+  rangeOf?: (lines: string[]) => number | null
 }
 export type SkillState = { value: number; band: Band; confidence: 'low' | 'mid' | 'high'; sources: string[] } | null
 export type Mastery = Record<Skill, SkillState>
@@ -68,6 +72,9 @@ export function mastery(i: MasteryInput): Mastery {
     const words = delivery(spoken).words
     const f = fluencyOfCall(spoken, c.voicedMs)
     if (f !== null) ev.fluency.push({ value: f, weight: r, source: 'calls' })
+    // Range: no word mistakes with only A1 words is still A2 vocabulary. Retells count too (your own words).
+    const range = i.rangeOf?.(spoken.filter(t => t.who === 'you').map(t => t.text)) ?? null
+    if (range !== null) ev.lexis.push({ value: range, weight: r, source: 'range' })
     if (words >= 40 && c.kind !== 'retell') {
       const per100 = (k: (x: string) => boolean) => (c.feedback.filter(x => k(x.kind)).length / words) * 100
       ev.grammar.push({ value: fromErrorRate(per100(k => k === 'grammar')), weight: r, source: 'calls' })

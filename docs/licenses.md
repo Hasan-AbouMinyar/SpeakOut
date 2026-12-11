@@ -8,6 +8,7 @@ added by a person **after** reading the licence wording at the source. `ngsl` an
 |---|---|---|---|---|---|
 | `ngsl` | NGSL 1.2, NGSL-Spoken 1.2, NAWL 1.2 (Browne, Culligan & Phillips) — headwords only | `src/content/freq.json` via `scripts/data/build-freq.ts`; `src/lib/freq.ts` | CC BY-SA 4.0 — newgeneralservicelist.com: "licensed under a Creative Commons Attribution-ShareAlike 4.0 International License" (NGSL, NGSL-Spoken, NAWL pages) | "Word lists: NGSL / NAWL, CC BY-SA 4.0" in Settings › About (R4.4) | verified 2026-12-08 — built from `NGSL_12_stats.csv`, `NGSL-Spoken_12_stats.csv`, `NAWL_12_stats.csv` (newgeneralservicelist.com/s/…). Derived `freq.json` is shared under the same CC BY-SA 4.0 |
 | `tatoeba` | Tatoeba English–Arabic sentence pairs, text only (ids kept per pair) | `public/data/tatoeba-b{1..6}.json` via `scripts/data/build-tatoeba.ts`; `src/lib/examples.ts` | CC BY 2.0 FR — tatoeba.org/en/downloads: "These files are released under CC BY 2.0 FR"; terms_of_use: BY = credit the sentence. Audio excluded: per-speaker licences | "Tatoeba · CC BY 2.0 FR" next to each example, linking `tatoeba.org/sentences/show/<id>` | verified 2026-12-08 — built from downloads.tatoeba.org/exports/per_language (eng, ara, eng-ara links) |
+| `cefrj` | CEFR-J Vocabulary Profile 1.5 (Tono Laboratory, TUFS) + Octanove Vocabulary Profile C1/C2 1.0 (Octanove Labs) — headword + level only | `src/content/cefr.json` via `scripts/data/build-cefr.ts`; `src/lib/cefrWords.ts` | CEFR-J: github.com/openlanguageprofiles/olp-en-cefrj README: "can be used for research and commercial purposes with no charge, provided that you cite the dataset properly" (© Tono Laboratory, TUFS). Octanove C1/C2: CC BY-SA 4.0 | "The CEFR-J Wordlist Version 1.5, compiled by Yukio Tono, TUFS · Octanove Vocabulary Profile C1/C2, CC BY-SA 4.0" in Settings › About | verified 2026-12-11 — built from `cefrj-vocabulary-profile-1.5.csv` and `octanove-vocabulary-profile-c1c2-1.0.csv` (olp-en-cefrj, master). Derived `cefr.json` is shared under CC BY-SA 4.0 (the C1/C2 part requires it) |
 | `wiktionary` | Free Dictionary API (`api.dictionaryapi.dev`), Wiktionary data | `src/lib/dictionary.ts` (runtime, the word only is sent; cached in `db.cache` as `dict:<word>`) | CC BY-SA 3.0 / 4.0 (Wiktionary); recordings carry their own licences (mostly CC BY-SA) | "Wiktionary · CC BY-SA" on the word card | in use at runtime (no data stored in the repo) |
 | `cmudict` | CMU Pronouncing Dictionary (`cmu-pronouncing-dictionary`) | expected phonemes | BSD-2-Clause | — (licence text kept in `node_modules`) | OK |
 | `wav2vec2` | `onnx-community/wav2vec2-lv-60-espeak-cv-ft-ONNX` | phoneme scores (worker) | Apache-2.0 | — | OK |
@@ -21,6 +22,7 @@ added by a person **after** reading the licence wording at the source. `ngsl` an
 
 <!-- ngsl:verified -->
 <!-- tatoeba:verified -->
+<!-- cefrj:verified -->
 
 ## Pictures and the companion
 

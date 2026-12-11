@@ -33,6 +33,7 @@ import { finishThought, keepTalking, KEEP_GOING } from '../lib/rescue'
 import { setCallActive, sfx } from '../lib/sfx'
 import { Recorder } from '../lib/speech'
 import { liveBudget, noteLiveCall, usageToday } from '../lib/usage'
+import { WordRange } from '../learner/WordRange'
 import { gapOf, mlrOf, pickCorrections, queueTalkReview, drainTalkReviews, repaired, runTalkReview, saveTalkCall, spokeIn, talkShare, wellSaidLocal, type CallReview, type Correction, type ReviewInput } from '../lib/callreview'
 import type { Feedback, LiveOptions, LiveSession, TokenCheck } from '../ports/speech'
 import { MicRecovery, useListen } from '../ui'
@@ -787,6 +788,7 @@ function Review({ state, ctx, result: r, next, onDone, onAgain, onExit }: {
                 </ul>
               </section>
             )}
+            {spoke && <WordRange lines={r.turns.filter(t => t.who === 'you' && !t.typed).map(t => t.text)} />}
             <p className="text-sm text-muted">
               حكيت <span className="num font-semibold text-ink">{Math.round(talkShare(r.turns) * 100)}٪</span> من الكلام
               {r.targets.length > 0 && <> · استعملت <span className="num font-semibold text-ink">{r.used.length}</span> من <span className="num">{r.targets.length}</span> عبارات</>}

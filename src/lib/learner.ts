@@ -19,6 +19,9 @@ import { dayKind, weekDay, weekOf, type DayKind, type WeekDay } from '../domain/
 const phonics = () => import('../content/phonics')
 const reviewDueCount = (now: number) => import('../review/sources').then(m => m.reviewDueCount(now))
 const storymaker = () => import('./storymaker')
+/** Lexical range (CEFR-J table + lexis.ts) loads with the level, never in the first paint. */
+const loadRange = () => Promise.all([import('./cefrWords'), import('../domain/learner/lexis')])
+  .then(([c, l]) => c.loadCefr().then(t => l.rangeOf(w => c.levelOf(w, t))))
 
 const recall = (w: WordStat, now: Date) => recallOf(w.card, now)
 
@@ -64,13 +67,15 @@ const DAY = 86_400_000
 /** The evidence behind the one level, and the level itself. Shared by profile() and currentBand(). */
 async function evidence(now: Date) {
   const t = now.getTime()
-  const [attempts, calls, diag, owned] = await Promise.all([
+  const [attempts, calls, diag, owned, rangeOf] = await Promise.all([
     db.attempts.where('at').above(t - 60 * DAY).toArray(),
     db.calls.where('at').above(t - 120 * DAY).toArray(),
     db.diagnostics.orderBy('at').last(),
     db.phrases.where('status').equals('owned').count(),
+    loadRange().catch(() => undefined), // its own chunk; without it lexis falls back to mistakes only
   ])
   const m = mastery({
+    rangeOf,
     now: t,
     calls: calls.map(c => ({ at: c.at, kind: c.kind, turns: c.turns, feedback: c.feedback, targetsUsed: c.targetsUsed, voicedMs: c.voicedMs })),
     // An unjudged read is live colours only (a biased recognizer can call every word right): not level evidence.
