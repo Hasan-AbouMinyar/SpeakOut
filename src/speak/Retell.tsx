@@ -17,7 +17,7 @@ import { speak } from '../lib/voice'
 import { LessonBar } from '../session/LessonBar'
 import { PromptCard } from '../session/PromptCard'
 import { ResultFrame } from '../ui/ResultFrame'
-import { WordRange } from '../learner/WordRange'
+import { StructureRange, WordRange } from '../learner/WordRange'
 import { TaskAction, TaskScreen } from '../ui/TaskScreen'
 import { useLevel } from '../ui'
 import SpeakTask from './SpeakTask'
@@ -186,7 +186,7 @@ export default function Retell({ topic: given, interests = '', onExit, onDone, n
         did={result.used[0] ? { chunk: result.used[0] } : { strategy: didStrategy }}
         stats={{ fluency: { wpm: result.wpm, mlr: result.mlr, recentWpm: result.recentWpm, recentMlr: result.recentMlr } }}
         canSay={result.used}
-        details={<div className="space-y-4"><RoundChart rounds={result.rounds} /><WordRange lines={[result.said]} /></div>}
+        details={<div className="space-y-4"><RoundChart rounds={result.rounds} /><WordRange lines={[result.said]} /><StructureRange lines={[result.said]} /></div>}
         next={{ label: nextLabel, onClick: () => (onDone ? onDone(result) : onExit()) }}
         onOther={again} mood="proud" />
     )

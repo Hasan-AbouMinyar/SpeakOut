@@ -13,6 +13,7 @@ import type { Outcome } from '../lib/feedback'
 import type { Grade } from '../lib/memory'
 import { useMicHealth } from '../lib/mic'
 import { sfx } from '../lib/sfx'
+import { sameMeaningAs, warmMeaning } from '../lib/meaning'
 import { speechSupported } from '../lib/speech'
 import { RATE, speak, stopSpeaking } from '../lib/voice'
 import { LessonBar } from '../session/LessonBar'
@@ -113,6 +114,8 @@ function RecallItem({ item, bar, graded, onBusy, onFinished }: {
   const [prev, setPrev] = useState<Outcome | null>(null) // the try before this one (its `again`)
   const [attempt, setAttempt] = useState(0)
   const [slip, setSlip] = useState(false)
+  const [sameIdea, setSameIdea] = useState(false) // the meaning model says: right meaning, other words
+  useEffect(() => warmMeaning(), [])
   const [revealed, setRevealed] = useState(false) // the back of the card
   const [grade, setGrade] = useState<Grade | null>(null)
   const [error, setError] = useState('')
@@ -141,9 +144,19 @@ function RecallItem({ item, bar, graded, onBusy, onFinished }: {
     }
   }
 
-  function check(given: string, how: 'typed' | 'spoken') {
+  async function check(given: string, how: 'typed' | 'spoken') {
     ms.current ??= performance.now() - t0.current
-    const v: Verdict = checkAnswer(item.answer, given, audio ? 'heard' : how)
+    let v: Verdict = checkAnswer(item.answer, given, audio ? 'heard' : how)
+    // Other words, same meaning? Then it is not a plain miss: say so, and give the try back with a hint.
+    // Not for heard sentences (those are about catching the exact words).
+    let same = false
+    if (!audio && (v === 'wrong' || v === 'near')) {
+      // The phrase against your words, on their own: inside the full sentence the shared words inflate the
+      // score ("put on make up tonight" passed for "make up my mind tonight"), alone they do not (docs/plan/07 §3.1).
+      same = (await sameMeaningAs(item.answer, given)) === true
+      if (same) v = 'near'
+    }
+    setSameIdea(same)
     const o = attemptOutcome(v, prev)
     // A prompt (first miss) brings the next hint with it: that is the "شوف …" of the footer.
     if (o.verdict === 'again' && o.again === 'prompt' && hints < HINT_STEPS.length - 1) hint()
@@ -159,10 +172,10 @@ function RecallItem({ item, bar, graded, onBusy, onFinished }: {
     try {
       const a = await take.answer()
       void take.sounds() // the sound report lands in db.sounds by itself (the one evaluator)
-      check(a.text, a.engine === 'typed' ? 'typed' : 'spoken')
+      await check(a.text, a.engine === 'typed' ? 'typed' : 'spoken')
     } catch {
       // Every judge is busy: the browser's live ears are a fallback; nothing heard → try again or type.
-      if (take.live.trim()) check(take.live, 'spoken')
+      if (take.live.trim()) await check(take.live, 'spoken')
       else setError('ما وصلنيش صوتك. جرّب مرة ثانية، ولا اكتبها.')
     } finally { onBusy(false) }
   }
@@ -186,6 +199,7 @@ function RecallItem({ item, bar, graded, onBusy, onFinished }: {
   const given = HINT_STEPS[hints - 1]
   const footer = outcome
     ? <AnswerFooter outcome={outcome} answer={item.answer} hint={given ? HINT_LABEL[given] : undefined}
+        note={sameIdea ? 'المعنى صح، قلتها بكلمات ثانية. العبارة اللي نتعلموا فيها غيرها.' : undefined}
         onRetry={() => { setPrev(outcome); setOutcome(null); setAttempt(a => a + 1) }}
         onNext={() => onFinished(grade === 'again')} />
     : mode === 'rate' && revealed

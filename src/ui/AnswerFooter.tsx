@@ -19,10 +19,12 @@ const LOOK: Record<Verdict, { panel: string; title: string; btn: string; face: '
   miss: { panel: 'bg-tint-miss', title: 'text-on-tint-miss', btn: 'bg-on-tint-miss text-tint-miss', face: 'idle' },
 }
 
-export function AnswerFooter({ outcome, hint, answer, onNext, onRetry, className = '' }: {
+export function AnswerFooter({ outcome, hint, note, answer, onNext, onRetry, className = '' }: {
   outcome: Outcome
   /** What to look at, for a prompt («الفعل», «أول صوت»…). */
   hint?: string
+  /** One more line under the title (e.g. «المعنى صح…»). */
+  note?: string
   /** The right answer, shown (and announced) on a miss. */
   answer?: string
   /** hit / miss → move on. */
@@ -51,6 +53,7 @@ export function AnswerFooter({ outcome, hint, answer, onNext, onRetry, className
           </span>
           <div className="min-w-0 flex-1">
             <p id={titleId} className={`fun text-xl leading-snug ${look.title}`}>{copy.title}</p>
+            {note && <p className="mt-0.5 text-sm text-ink/80">{note}</p>}
             {v === 'miss' && answer && <p className="en mt-0.5 text-lg font-bold text-ink" dir="ltr" lang="en">{answer}</p>}
           </div>
           <MimoBall face={look.face} size={44} label={null} className="deco shrink-0 short:hidden" />

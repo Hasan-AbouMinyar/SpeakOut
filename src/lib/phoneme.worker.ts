@@ -7,6 +7,8 @@ const M = 'onnx-community/wav2vec2-lv-60-espeak-cv-ft-ONNX'
 env.allowLocalModels = false
 // Files come through the app's own server (/hf), which keeps a copy on disk: fast after the first time.
 env.remoteHost = `${self.location.origin}/hf/`
+// The runtime's WebAssembly from the app's own server too (server/models.ts ortRoute), not a public CDN.
+if (env.backends.onnx.wasm) env.backends.onnx.wasm.wasmPaths = `${self.location.origin}/ort/`
 
 let ready: Promise<{ proc: Processor; model: PreTrainedModel; id2: Record<number, string> }> | null = null
 

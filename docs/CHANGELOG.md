@@ -1,5 +1,18 @@
 # Changelog
 
+## 2026-12-11 — Your grammar range, and a model that understands meaning
+
+- **Grammar range (CEFR-J Grammar Profile):** 37 structures found in your own speech (present perfect, past
+  continuous, passive, 2nd/3rd conditional, used to, wish, reported speech, should have, despite, the more… the
+  more, inversion…), each with its CEFR level from the profile. Grammar in the level now counts the structures you
+  produce, not only your mistakes (`src/domain/learner/grammarRange.ts`, source «التراكيب اللي تستعملها»).
+  After a call or retell, «تراكيبك»: what you used, a quote of where, and one structure to try next with an example.
+- **Meaning model (on this device):** `nli-deberta-v3-xsmall` (Apache-2.0, 87 MB once) checks whether your review
+  answer means the same as the phrase in other words. Chosen after measuring 8 open models on 40 idiom pairs: the
+  only one that never let a look-alike through (docs/plan/07 §3.1). Right meaning in other words is no longer a
+  plain miss: «المعنى صح، قلتها بكلمات ثانية», and one more try with a hint.
+- The ONNX runtime's WebAssembly files are served by the app's own server (`/ort`), for both models: no CDN.
+
 ## 2026-12-11 — Your words, by level (CEFR-J)
 
 - New free data: the **CEFR-J Vocabulary Profile 1.5** (A1–B2, Tono Laboratory, TUFS; free with citation) and the

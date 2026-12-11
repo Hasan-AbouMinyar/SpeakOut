@@ -1,4 +1,4 @@
-// Model files for the on-device phoneme analyser, mirrored from Hugging Face and kept on disk.
+// Model files for the on-device models (phoneme analyser, meaning check), mirrored from Hugging Face and kept on disk.
 // The browser asks /hf/<repo>/resolve/main/<file>; the first request downloads once, every later one is local and instant.
 import { createReadStream, createWriteStream, existsSync, mkdirSync, readdirSync, renameSync, statSync } from 'node:fs'
 import { dirname, join, normalize, sep } from 'node:path'
@@ -8,6 +8,7 @@ import { Readable } from 'node:stream'
 /** The only repos the mirror will fetch. Anything else is a 404 (tested). */
 export const ALLOWED_REPOS = [
   { repo: 'onnx-community/wav2vec2-lv-60-espeak-cv-ft-ONNX', label: 'تحليل النطق الدقيق', approxMB: 240 },
+  { repo: 'Xenova/nli-deberta-v3-xsmall', label: 'فهم المعنى (يقبل إجابتك لو قلتها بكلمات ثانية)', approxMB: 87 },
 ] as const
 
 /** "repo/resolve/main/file" for an allowed repo, with a plain file path (no "..", no absolute parts). */
@@ -90,5 +91,20 @@ export function modelsRoute(cacheDir: string, health?: () => unknown) {
     res.setHeader('Content-Type', 'application/json')
     res.setHeader('Cache-Control', 'no-store')
     res.end(JSON.stringify(body))
+  }
+}
+
+/** The ONNX runtime's WebAssembly files, served from this machine (node_modules) instead of a public CDN:
+ *  works offline, no third party sees the request. Only the runtime's own file names. */
+export const ORT_FILE = /^ort-wasm-simd-threaded(?:\.(?:jsep|asyncify|jspi))?\.(?:wasm|mjs)$/
+export function ortRoute(distDir: string) {
+  return (req: IncomingMessage, res: ServerResponse) => {
+    const name = decodeURIComponent((req.url ?? '/').split('?')[0]).replace(/^\/+/, '')
+    const file = join(distDir, name)
+    if (!ORT_FILE.test(name) || !existsSync(file)) { res.statusCode = 404; res.end(); return }
+    res.setHeader('Content-Length', statSync(file).size)
+    res.setHeader('Content-Type', name.endsWith('.wasm') ? 'application/wasm' : 'text/javascript')
+    res.setHeader('Cache-Control', 'public, max-age=86400')
+    createReadStream(file).pipe(res)
   }
 }

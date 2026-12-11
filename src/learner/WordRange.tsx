@@ -1,12 +1,13 @@
 // «كلماتك»: after you speak, which CEFR levels your own words came from, your strongest words, and a stronger
 // word for the everyday ones you leaned on (lexis.ts). Loads the CEFR-J table on its own; says nothing when there
 // was too little speech to judge, rather than guess.
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Illo } from '../Illo'
 import { addPhrases } from '../lib/db'
 import { levelName, levelOf, loadCefr, CEFR_LEVELS } from '../lib/cefrWords'
 import { lexProfile, upgradesFor, type LexProfile, type Upgrade } from '../domain/learner/lexis'
 import { bandOf } from '../domain/learner/cefr'
+import { grammarProfile } from '../domain/learner/grammarRange'
 
 type Data = { p: LexProfile; up: Upgrade[] }
 
@@ -98,5 +99,41 @@ function LevelBar({ counts }: { counts: number[] }) {
         )
       })}
     </div>
+  )
+}
+
+/** «تراكيبك»: the grammar structures you produced, with their level, and one to try next (grammarRange.ts). */
+export function StructureRange({ lines }: { lines: string[] }) {
+  const p = useMemo(() => grammarProfile(lines), [lines.join('\n')]) // eslint-disable-line react-hooks/exhaustive-deps
+  if (p.value === null || !p.hits.length) return null
+  return (
+    <section aria-labelledby="structure-range-h">
+      <h3 id="structure-range-h" className="mb-1.5 flex items-center gap-1.5 text-sm font-bold"><Illo kind="brain" size={24} />تراكيبك</h3>
+      <p className="mb-2 text-sm">
+        مستوى التراكيب اللي استعملتها: <b className="num en" dir="ltr">{bandOf(p.value)}</b>
+      </p>
+      <ul className="space-y-1.5">
+        {p.hits.slice(0, 4).map(h => (
+          <li key={h.id} className="rounded-[1rem] bg-act-soft/60 px-3 py-2">
+            <p className="flex items-center gap-2 text-sm font-semibold">
+              <span className="num rounded-full bg-card px-2 py-px text-[.7rem] font-bold text-act" dir="ltr">{levelName(h.level)}</span>
+              {h.ar}<span className="en font-normal text-muted" dir="ltr" lang="en">{h.form}</span>
+            </p>
+            <p className="en mt-0.5 truncate text-sm text-muted" dir="ltr" lang="en">“{h.said}”</p>
+          </li>
+        ))}
+      </ul>
+      {p.next && (
+        <div className="mt-3 rounded-[1rem] bg-sheet px-3 py-2.5 ring-1 ring-line">
+          <p className="text-xs font-semibold text-muted">جرّب المرة الجاية</p>
+          <p className="mt-1 flex items-center gap-2 text-sm font-semibold">
+            <span className="num rounded-full bg-act-soft px-2 py-px text-[.7rem] font-bold text-act" dir="ltr">{levelName(p.next.level)}</span>
+            {p.next.ar}<span className="en font-normal text-muted" dir="ltr" lang="en">{p.next.form}</span>
+          </p>
+          <p className="en mt-0.5 text-sm" dir="ltr" lang="en">{p.next.example}</p>
+        </div>
+      )}
+      <p className="mt-2 text-[.7rem] text-muted">المستويات من <span className="en" dir="ltr" lang="en">CEFR-J Grammar Profile</span></p>
+    </section>
   )
 }

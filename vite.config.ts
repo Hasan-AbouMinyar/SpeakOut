@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url'
 import { join } from 'node:path'
 import { ensureDeps } from './scripts/ensure-deps.mjs'
 import { EDGE_VOICES, makeTts, ttsStats } from './server/tts'
-import { modelMirror, modelsRoute } from './server/models'
+import { modelMirror, modelsRoute, ortRoute } from './server/models'
 import { apiGuard, liveTokenRoute, readBody } from './server/live'
 import { ltRoute } from './server/lt'
 
@@ -40,6 +40,7 @@ export default defineConfig(({ mode }) => {
           // Professional voice: POST {text, voice, rate} → {audio(base64 mp3), words:[{text,start,end}], engine}
           const synth = makeTts(join(root, '.tts-cache'), env)
           server.middlewares.use('/hf', modelMirror(join(root, '.model-cache')))
+          server.middlewares.use('/ort', ortRoute(join(root, 'node_modules', 'onnxruntime-web', 'dist')))
           // What the dev server has mirrored + the voice engine's health today (Settings › storage & models, 4D).
           server.middlewares.use('/api/models', modelsRoute(join(root, '.model-cache'), ttsStats))
           server.middlewares.use('/api/live/token', liveTokenRoute(key))

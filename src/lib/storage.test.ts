@@ -3,7 +3,7 @@ import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { clearModel, estimate, fmtBytes, isModelUrl, MODEL_REPO, modelSize, SPEEDS, speedToRate, usedShare } from './storage'
-import { ALLOWED_REPOS, allowedPath, listModels, modelMirror } from '../../server/models'
+import { ALLOWED_REPOS, allowedPath, listModels, modelMirror, ORT_FILE, ortRoute } from '../../server/models'
 import { resetTtsStats, ttsStats } from '../../server/tts'
 
 describe('storage', () => {
@@ -33,7 +33,20 @@ describe('storage', () => {
   })
 })
 
+describe('local ONNX runtime files', () => {
+  it('serves only the runtime\'s own file names', () => {
+    for (const ok of ['ort-wasm-simd-threaded.wasm', 'ort-wasm-simd-threaded.jsep.mjs', 'ort-wasm-simd-threaded.asyncify.wasm']) expect(ORT_FILE.test(ok)).toBe(true)
+    for (const no of ['../package.json', 'ort.all.bundle.min.mjs', 'ort-wasm-simd-threaded.wasm.map', 'x/ort-wasm-simd-threaded.wasm']) expect(ORT_FILE.test(no)).toBe(false)
+  })
+  it('anything else → 404', () => {
+    const res = { statusCode: 200, setHeader() {}, end() {} }
+    ortRoute('/nonexistent')({ url: '/../../etc/passwd' } as never, res as never)
+    expect(res.statusCode).toBe(404)
+  })
+})
+
 describe('server model allowlist', () => {
+  it('includes the meaning model', () => expect(ALLOWED_REPOS.map(r => r.repo)).toContain('Xenova/nli-deberta-v3-xsmall'))
   const repo = ALLOWED_REPOS[0].repo
   it('is an array and accepts only listed repos with plain file paths', () => {
     expect(Array.isArray(ALLOWED_REPOS)).toBe(true)

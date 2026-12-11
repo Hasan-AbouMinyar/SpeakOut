@@ -37,6 +37,8 @@ export default function Practice({ state, hasKey, onOpen, can }: {
 
   return (
     <Page title="تمارين">
+      <div className="-mx-1 min-h-0 flex-1 overflow-y-auto overscroll-contain px-1 pb-2">
+      {/* A small phone cannot fit the pick and all four doors: this list scrolls inside the page, never under the tab bar. */}
       <div className="mx-auto flex w-full max-w-4xl flex-col gap-4 md:gap-6">
         <p className="-mt-2 text-muted">اختار كيف تتمرن. كل باب يفتح تمرين واحد.</p>
 
@@ -86,6 +88,7 @@ export default function Practice({ state, hasKey, onOpen, can }: {
             )
           })}
         </ul>
+      </div>
       </div>
     </Page>
   )

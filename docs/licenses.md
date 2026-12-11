@@ -12,6 +12,8 @@ added by a person **after** reading the licence wording at the source. `ngsl` an
 | `wiktionary` | Free Dictionary API (`api.dictionaryapi.dev`), Wiktionary data | `src/lib/dictionary.ts` (runtime, the word only is sent; cached in `db.cache` as `dict:<word>`) | CC BY-SA 3.0 / 4.0 (Wiktionary); recordings carry their own licences (mostly CC BY-SA) | "Wiktionary · CC BY-SA" on the word card | in use at runtime (no data stored in the repo) |
 | `cmudict` | CMU Pronouncing Dictionary (`cmu-pronouncing-dictionary`) | expected phonemes | BSD-2-Clause | — (licence text kept in `node_modules`) | OK |
 | `wav2vec2` | `onnx-community/wav2vec2-lv-60-espeak-cv-ft-ONNX` | phoneme scores (worker) | Apache-2.0 | — | OK |
+| `nli` | `Xenova/nli-deberta-v3-xsmall` (ONNX of `cross-encoder/nli-deberta-v3-xsmall`, trained on SNLI + MultiNLI from `microsoft/deberta-v3-xsmall`) | review: "same meaning, other words" (`src/lib/meaning.worker.ts`), mirrored by `/hf` | Apache-2.0 (cross-encoder/nli-deberta-v3-xsmall model card) | — | OK |
+| `cefrj-grammar` | CEFR-J Grammar Profile ver. 20180315 (Tono Laboratory, TUFS) — item levels only, 37 structures hand-mapped | `src/domain/learner/grammarRange.ts` (each structure keeps its profile id in `ref`) | same terms as `cefrj` above: free for research and commercial use with citation | cited with the wordlist in Settings › About | levels read 2026-12-11 from `cefrj-grammar-profile-20180315.csv` (CEFR-J level, else its EGP column) |
 | `datamuse` | Datamuse API | collocations, next-word hints | free, no key; credit requested | "Datamuse" where its words show | OK |
 
 ## How to mark a licence verified
