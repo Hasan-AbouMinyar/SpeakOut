@@ -63,6 +63,9 @@ function useMicOpen(ref: RefObject<HTMLElement | null>) {
   return open
 }
 
+/** One console note per page load, not one per Ava on screen. */
+let warned = false
+
 export default function Companion({ mood, level, mouth: mouthOf, size, framing = 'face', onBlue, still: stillProp = false, className = '' }: Props) {
   const box = useRef<HTMLDivElement>(null)
   const bob = useRef<HTMLDivElement>(null)
@@ -83,15 +86,17 @@ export default function Companion({ mood, level, mouth: mouthOf, size, framing =
   const [live3d, setLive3d] = useState(false)
   useEffect(() => {
     let gone = false, made: Robot | null = null
-    if (!hasWebGL()) return
+    // Say why she stays a still picture, so a missing install or a blocked WebGL is easy to spot.
+    const why = (reason: unknown) => { if (!warned) { warned = true; console.warn('[Ava] 3D off, still picture instead:', reason) } }
+    if (!hasWebGL()) return why('WebGL is not available in this browser')
     import('./robot3d').then(m => {
       if (gone || !host.current) return
-      try { made = m.createRobot(BODY_BLUE, host.current.clientWidth || 200) } catch { return }
+      try { made = m.createRobot(BODY_BLUE, host.current.clientWidth || 200) } catch (e) { return why(e) }
       host.current.appendChild(made.canvas)
       robot.current = made
       made.draw(restFrame(FACE_OF[moodRef.current]))
       setLive3d(true)
-    }).catch(() => {})
+    }).catch(why)
     return () => { gone = true; robot.current = null; made?.canvas.remove(); made?.dispose() }
   }, [])
   useEffect(() => { robot.current?.setSize(host.current?.clientWidth || size) }, [size, live3d])
