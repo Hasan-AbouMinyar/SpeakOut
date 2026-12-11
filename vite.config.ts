@@ -19,13 +19,14 @@ export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, root, '')
   // After a pull that added a library, the dev server fails with "Failed to resolve import".
   // Say the real fix up front.
-  if (!existsSync(join(root, 'node_modules', 'three', 'package.json'))) {
-    console.warn('\n  ⚠ Missing packages (three). Run: npm install\n')
-  }
+  const noThree = !existsSync(join(root, 'node_modules', 'three', 'package.json'))
+  if (noThree) console.warn('\n  ⚠ three.js is missing, so Ava shows as a still picture. Run: npm install, then restart npm run dev\n')
   const key = env.GEMINI_API_KEY || ''
   const groq = env.GROQ_API_KEY || ''
   return {
     root,
+    // Without three, load a stand-in so the page doesn't break (Ava stays a still picture).
+    resolve: noThree ? { alias: [{ find: /^\.\/robot3d$/, replacement: join(root, 'src/companion/robot3d.missing.ts') }] } : undefined,
     plugins: [
       react(),
       tailwindcss(),
