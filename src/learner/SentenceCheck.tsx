@@ -6,7 +6,8 @@ import { Illo } from '../Illo'
 import { checkLines, correctorAble, warmCorrector } from '../lib/corrector'
 import { safeGet, safeSet } from '../lib/prefs'
 import { TYPE_AR, words } from '../domain/learner/edits'
-import type { Accuracy } from '../domain/learner/accuracy'
+import { toPractice, type Accuracy } from '../domain/learner/accuracy'
+import { recordErrors } from '../lib/db'
 
 const SEEN = 'corrector:loaded'
 /** The model was downloaded once already: loading it is local and quick, so it can start with the call. */
@@ -48,7 +49,7 @@ export function Mixed({ text }: { text: string }) {
 }
 
 /** The sentence with `part` marked (the words that change), or plain when it can't be found word for word. */
-function Marked({ text, part, as: Tag }: { text: string; part: string; as: 'del' | 'ins' }) {
+export function Marked({ text, part, as: Tag }: { text: string; part: string; as: 'del' | 'ins' }) {
   const want = words(part)
   if (!want.length) return <>{text}</>
   const tokens = text.split(/(\s+)/)
@@ -79,6 +80,7 @@ export function SentenceCheck({ check: { status, acc, done, of } }: { check: Che
     )
   }
   const pct = Math.round((acc.clean / Math.max(acc.checked, 1)) * 100)
+  const practice = toPractice(acc).length
   const focus = acc.focus ? acc.items.find(i => i.edits.some(e => e.type === acc.focus)) : null
   return (
     <section aria-labelledby="sentence-check-h">
@@ -116,12 +118,18 @@ export function SentenceCheck({ check: { status, acc, done, of } }: { check: Che
         </ul>
       ) : <p className="mt-2 text-sm">ما لقيناش أخطاء في جملك. ممتاز!</p>}
       {acc.items.length > 5 && <p className="mt-1.5 text-xs text-muted">وفيه <span className="num">{acc.items.length - 5}</span> ثانيات في خريطة أخطائك.</p>}
+      {practice > 0 && (
+        <p className="mt-2.5 flex items-center gap-2 rounded-[1rem] bg-act-soft/60 px-3 py-2 text-sm">
+          <Illo kind="loop" size={22} />
+          <span>{practice === 1 ? 'غلطة وحدة انضافت' : <>أهم <span className="num">{practice}</span> أخطاء انضافوا</>} لمراجعتك في «صلّح جملتك»: ترجعلك الجملة وتقولها صح.</span>
+        </p>
+      )}
       <p className="mt-2 text-[.7rem] text-muted">تتحلل على جهازك، من غير نت. المصحّح يقدر يغلط أحياناً.</p>
     </section>
   )
 }
 
-/** The section with its own check (screens that don't need the result themselves, e.g. a retell). */
+/** The section with its own check (a retell): its mistakes still become «صلّح جملتك» cards. */
 export function SentenceCheckFor({ lines }: { lines: readonly string[] }) {
-  return <SentenceCheck check={useSentenceCheck(lines, lines.some(l => l.trim()))} />
+  return <SentenceCheck check={useSentenceCheck(lines, lines.some(l => l.trim()), acc => { void recordErrors(toPractice(acc)).catch(() => {}) })} />
 }

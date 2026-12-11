@@ -1,24 +1,25 @@
 // Practice (R3.3, VISUAL-9, 06 §5.3): four doors — احكي، اسمع واقرأ، راجع، الأصوات. One tap opens one surface.
 // Learning-app layout: today's pick first, as a feature card with Ava and one «ابدأ»; then the four doors as compact
-// rows (activity tile, title, one line, a badge for due reviews, an arrow). «راجع» carries a min(due, 12) badge.
-// Write is not a door (C-1). Two doors hold a quiet second way in (Retell ×3, videos & podcasts): ≤2 taps to anything.
+// rows (activity tile, title, one line, a badge for due reviews, an arrow). «راجع» carries a min(due, 12) badge, and
+// its quiet second way in, «صلّح جملك», opens your own mistakes only (review/fix.ts), with their own count.
+// Write is not a door (C-1). Three doors hold a quiet second way in (Retell ×3, videos & podcasts, your mistakes): ≤2 taps to anything.
 import { useLiveQuery } from 'dexie-react-hooks'
 import { IconTile } from '../art/scenes'
 import Companion from '../companion/Companion'
 import type { IlloKind } from '../Illo'
 import { loadToday, nextStep, nodeOf, type Node } from '../lib/learner'
 import { REVIEW_CAP } from '../review/rules'
-import { reviewDueCount } from '../review/sources'
+import { fixDueCount, reviewDueCount } from '../review/sources'
 import { Page } from '../shell/Shell'
 import { doneToday, type State } from '../lib/store'
 
-export type PracticeId = 'talk' | 'retell' | 'listen' | 'immerse' | 'recall' | 'sounds'
+export type PracticeId = 'talk' | 'retell' | 'listen' | 'immerse' | 'recall' | 'fixes' | 'sounds'
 type Door = { id: PracticeId; title: string; line: string; icon: IlloKind; node: Node | 'drill'; extra?: { id: PracticeId; label: string } }
 
 const DOORS: Door[] = [
   { id: 'talk', title: 'احكي', line: 'مع إيفا على اللي تبيه', icon: 'chat', node: 'talk', extra: { id: 'retell', label: 'جولة سريعة ×3' } },
   { id: 'listen', title: 'اسمع واقرأ', line: 'قصص بمستواك، سطر بسطر', icon: 'books', node: 'input', extra: { id: 'immerse', label: 'فيديو وبودكاست' } },
-  { id: 'recall', title: 'راجع', line: 'ترجع الكلمات قبل ما تنساها', icon: 'loop', node: 'recall' },
+  { id: 'recall', title: 'راجع', line: 'ترجع الكلمات قبل ما تنساها', icon: 'loop', node: 'recall', extra: { id: 'fixes', label: 'صلّح جملك' } },
   { id: 'sounds', title: 'الأصوات', line: 'اسمع الفرق وقوله واضح', icon: 'mouth', node: 'drill' },
 ]
 
@@ -29,6 +30,7 @@ export default function Practice({ state, hasKey, onOpen, can }: {
   can: (id: PracticeId) => boolean
 }) {
   const due = useLiveQuery(() => reviewDueCount(), []) ?? 0
+  const fixesDue = useLiveQuery(() => fixDueCount(), []) ?? 0
   const day = useLiveQuery(() => loadToday(state, { hasKey }), [hasKey, (state.mirror ?? []).join('|')])
   const cur = day ? nextStep(day.plan, doneToday(state)) : null
   const pick: Door['node'] | null = cur ? (cur.id === 'drill' ? 'drill' : nodeOf(cur.id)) : null
@@ -81,6 +83,7 @@ export default function Practice({ state, hasKey, onOpen, can }: {
                     <button type="button" onClick={() => onOpen(d.extra!.id)} disabled={!can(d.extra.id)}
                       className="cursor-pointer text-sm font-semibold text-act hover:underline disabled:cursor-not-allowed disabled:opacity-50">
                       {d.extra.label}
+                      {d.extra.id === 'fixes' && fixesDue > 0 && <span className="num ms-1.5 rounded-full bg-act-soft px-1.5 py-px text-xs"><span aria-hidden>{fixesDue}</span><span className="sr-only">، {fixesDue} من أخطائك تستنى</span></span>}
                     </button>
                   </div>
                 )}

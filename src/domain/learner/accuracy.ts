@@ -93,3 +93,21 @@ export const toRow = (a: Accuracy): AccuracyRow => ({
   clean: a.clean,
   mistakes: a.items.map(i => ({ said: i.said, better: i.better, type: i.main.type, kind: i.main.kind, why_ar: i.main.whyAr })),
 })
+
+/** Most worth practising first: the verb before small words, style last (same order as mainEdit). */
+const PRACTICE_ORDER: EditType[] = ['tense', 'agree', 'question', 'form', 'subject', 'pronoun', 'prep', 'article', 'compare', 'plural', 'adjective', 'word', 'order']
+export const MAX_PRACTICE = 5
+
+/**
+ * The call's mistakes that become «صلّح جملتك» cards: at most `max`, the most important kinds first, never a vague
+ * "other" rewrite, and never a sentence Ava already noted (her notes are saved on their own).
+ */
+export function toPractice(a: Accuracy, noted: readonly string[] = [], max = MAX_PRACTICE) {
+  const key = (s: string) => words(s).join(' ')
+  const skip = noted.map(key).filter(Boolean)
+  return a.items
+    .filter(i => i.main.type !== 'other' && !skip.some(k => key(i.said).includes(k) || k.includes(key(i.said))))
+    .sort((x, y) => PRACTICE_ORDER.indexOf(x.main.type) - PRACTICE_ORDER.indexOf(y.main.type))
+    .slice(0, max)
+    .map(i => ({ kind: i.main.kind, said: i.said, better: i.better, why_ar: i.main.whyAr, edit: { type: i.main.type, from: i.main.from, to: i.main.to } }))
+}

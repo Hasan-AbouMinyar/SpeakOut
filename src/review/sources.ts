@@ -3,7 +3,7 @@
 // (ADR-004/007). Storage is never merged: the screen and the session rules (rules.ts) are.
 import type { IndexableType, Table } from 'dexie'
 import type { Story } from '../content/types'
-import { db, reviewQueue, type MinedPhrase, type MinedSentence, type ReviewLog, type WordStat } from '../lib/db'
+import { db, reviewQueue, type ErrorStat, type MinedPhrase, type MinedSentence, type ReviewLog, type WordStat } from '../lib/db'
 import { lookupWord } from '../lib/dictionary'
 import { nextStage, rate, strengthOf, type Card } from '../lib/memory'
 import { personalStories } from '../lib/storymaker'
@@ -124,10 +124,45 @@ const mined: ReviewSource = {
   grade: (item, r, now) => commit<MinedSentence, number>(db.mined, Number(item.key), { kind: 'mined', key: m => m.key, src: r.mode === 'rate' ? 'rate' : 'recall' }, r, now),
 }
 
+// ---------- Your own mistakes: «صلّح جملتك» (review/fix.ts judges the answer) ----------
+
+/** A mistake worth a card: a sentence (3–30 words) with a real change. Pure. */
+export const fixWorthy = (said: string, better: string) => {
+  // Contractions expanded (a light copy of edits.ts words(), which stays out of the first screen's bundle).
+  const plain = (s: string) => toWords(s.replace(/[’‘]/g, "'").replace(/\bcan't\b/gi, 'can not').replace(/\bwon't\b/gi, 'will not')
+    .replace(/n't\b/gi, ' not').replace(/'m\b/gi, ' am').replace(/'re\b/gi, ' are').replace(/'ve\b/gi, ' have').replace(/'ll\b/gi, ' will'))
+  const a = plain(said), b = plain(better)
+  return a.length >= 3 && a.length <= 30 && b.length > 0 && a.join(' ') !== b.join(' ')
+}
+
+const fixDue = (e: ErrorStat, now: number) => (e.due ?? e.lastSeen) <= now && fixWorthy(e.said, e.better)
+type DueError = ErrorStat & { due: number }
+
+const fixes: ReviewSource = {
+  kind: 'fixes',
+  async due(limit, now) {
+    const rows = (await db.errors.toArray()).filter(e => fixDue(e, now))
+      .sort((a, b) => (a.due ?? a.lastSeen) - (b.due ?? b.lastSeen) || b.count - a.count).slice(0, limit)
+    if (!rows.length) return []
+    // The classifier only loads when there is something to review (it is not needed for the badge).
+    const { editsOf, mainEdit, TYPE_AR } = await import('../domain/learner/edits')
+    return rows.map((e): ReviewItem => {
+      const m = e.edit ?? mainEdit(editsOf(e.said, e.better))
+      return {
+        id: `fixes:${e.key}`, kind: 'fixes', key: e.key, answer: e.better, prompt: 'fix', ar: '', hint: '', context: '', from: '',
+        isNew: !e.card, group: 'fixes',
+        fix: { said: e.said, from: m?.from ?? '', to: m?.to ?? '', typeAr: m ? TYPE_AR[m.type as keyof typeof TYPE_AR] ?? '' : '', whyAr: e.why_ar },
+      }
+    })
+  },
+  count: async now => (await db.errors.toArray()).filter(e => fixDue(e, now)).length,
+  grade: (item, r, now) => commit<DueError, string>(db.errors as unknown as Table<DueError, string>, item.key, { kind: 'fix', key: e => e.key, src: 'recall' }, r, now),
+}
+
 // ---------- The session ----------
 
-/** Session order (04 §4.2, C-4): forgotten words, then phrases, then mined sentences. One after another, never mixed. */
-export const SOURCES: readonly ReviewSource[] = [words, phrases, mined]
+/** Session order (04 §4.2, C-4): forgotten words, phrases, mined sentences, then your own mistakes. Never mixed. */
+export const SOURCES: readonly ReviewSource[] = [words, phrases, mined, fixes]
 
 export const sourceOf = (kind: ReviewKind) => SOURCES.find(s => s.kind === kind)!
 
@@ -146,6 +181,9 @@ export async function reviewDueCount(now = Date.now(), cap = REVIEW_CAP) {
   const counts = await Promise.all(SOURCES.map(s => s.count(now).catch(() => 0)))
   return Math.min(cap, counts.reduce((a, b) => a + b, 0))
 }
+
+/** How many of your mistakes are due as «صلّح جملتك» cards (the Practice link's badge). */
+export const fixDueCount = (now = Date.now()) => fixes.count(now)
 
 /** Grade one item through its own source. */
 export const gradeItem = (item: ReviewItem, r: RecallResult, now = Date.now()) => sourceOf(item.kind).grade(item, r, now)

@@ -35,7 +35,7 @@ const WordSheet = lazy(loadWordSheet)
 // Dev-only component gallery (/?gallery): tree-shaken out of production builds.
 const Gallery = import.meta.env.DEV && new URLSearchParams(location.search).has('gallery') ? lazy(() => import('./dev/Gallery')) : null
 
-type Task = 'session' | 'talk' | 'retell' | 'listen' | 'immerse' | 'recall' | 'sounds' | 'diagnose'
+type Task = 'session' | 'talk' | 'retell' | 'listen' | 'immerse' | 'recall' | 'fixes' | 'sounds' | 'diagnose'
 
 export default function App() {
   return Gallery ? <Suspense fallback={null}><Gallery /></Suspense> : <Main />
@@ -138,6 +138,7 @@ function Main() {
                 : task === 'listen' ? <Stories state={state} onExit={exit} />
                 : task === 'immerse' ? <Immerse state={state} onExit={exit} />
                 : task === 'recall' ? <Recall onExit={exit} />
+                : task === 'fixes' ? <Recall kinds={['fixes']} onExit={exit} />
                 : task === 'sounds' ? <SoundsScreen onExit={exit} />
                 : <Diagnostic state={state} onExit={exit} onMap={() => { exit(); setTab('progress') }} />}
             </main>

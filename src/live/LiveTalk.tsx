@@ -25,7 +25,7 @@ import { countFillers } from '../domain/delivery/metrics'
 import { BANDS, type Band } from '../domain/learner/cefr'
 import type { ThreadFact } from '../domain/session/thread'
 import { themeOf } from '../domain/session/thread'
-import { addPhrases, db, pickTargets, topErrors } from '../lib/db'
+import { addPhrases, db, pickTargets, recordErrors, topErrors } from '../lib/db'
 import { selectFacts } from '../lib/facts'
 import { profile } from '../lib/learner'
 import { getJSON, setJSON } from '../lib/prefs'
@@ -35,7 +35,7 @@ import { Recorder } from '../lib/speech'
 import { liveBudget, noteLiveCall, usageToday } from '../lib/usage'
 import { StructureRange, WordRange } from '../learner/WordRange'
 import { SentenceCheck, useSentenceCheck, warmCorrectorIfCached } from '../learner/SentenceCheck'
-import { toRow, type Accuracy } from '../domain/learner/accuracy'
+import { toPractice, toRow, type Accuracy } from '../domain/learner/accuracy'
 import { gapOf, mlrOf, pickCorrections, queueTalkReview, drainTalkReviews, repaired, runTalkReview, saveTalkCall, spokeIn, talkShare, wellSaidLocal, type CallReview, type Correction, type ReviewInput } from '../lib/callreview'
 import type { Feedback, LiveOptions, LiveSession, TokenCheck } from '../ports/speech'
 import { MicRecovery, useListen } from '../ui'
@@ -694,6 +694,8 @@ function Review({ state, ctx, result: r, next, onDone, onAgain, onExit }: {
     accRef.current = acc
     accWait.current?.done()
     void db.calls.where('at').equals(r.endedAt).modify(c => { (c as TalkCallRow).accuracy = toRow(acc) }).catch(() => {})
+    // The most useful mistakes come back in the review as «صلّح جملتك».
+    void recordErrors(toPractice(acc, r.feedback.map(f => f.said))).catch(() => {})
   })
 
   useEffect(() => { if (check.status === 'off' || check.status === 'done') accWait.current?.done() }, [check.status])

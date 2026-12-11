@@ -14,6 +14,9 @@ import type { Grade } from '../lib/memory'
 import { useMicHealth } from '../lib/mic'
 import { sfx } from '../lib/sfx'
 import { sameMeaningAs, warmMeaning } from '../lib/meaning'
+import { correctOne } from '../lib/corrector'
+import { Marked, Mixed, warmCorrectorIfCached } from '../learner/SentenceCheck'
+import { judgeFix, type FixReason } from './fix'
 import { speechSupported } from '../lib/speech'
 import { RATE, speak, stopSpeaking } from '../lib/voice'
 import { LessonBar } from '../session/LessonBar'
@@ -116,6 +119,9 @@ function RecallItem({ item, bar, graded, onBusy, onFinished }: {
   const [slip, setSlip] = useState(false)
   const [sameIdea, setSameIdea] = useState(false) // the meaning model says: right meaning, other words
   useEffect(() => warmMeaning(), [])
+  const fix = item.prompt === 'fix' ? item.fix : undefined
+  const [fixReason, setFixReason] = useState<FixReason | null>(null)
+  useEffect(() => { if (fix) warmCorrectorIfCached() }, [fix])
   const [revealed, setRevealed] = useState(false) // the back of the card
   const [grade, setGrade] = useState<Grade | null>(null)
   const [error, setError] = useState('')
@@ -130,7 +136,8 @@ function RecallItem({ item, bar, graded, onBusy, onFinished }: {
     const step = HINT_STEPS[n]
     if (!step) return
     setHints(n + 1)
-    if (step === 'sound') { if (audio) play(true); else speak(firstSound(item.answer), { rate: RATE.slowWord }).catch(() => {}) }
+    // A fix card's hints are written (why it's wrong, then the fix's first letters): nothing to play.
+    if (step === 'sound' && !fix) { if (audio) play(true); else speak(firstSound(item.answer), { rate: RATE.slowWord }).catch(() => {}) }
     sfx('open')
   }
 
@@ -146,6 +153,7 @@ function RecallItem({ item, bar, graded, onBusy, onFinished }: {
 
   async function check(given: string, how: 'typed' | 'spoken') {
     ms.current ??= performance.now() - t0.current
+    if (fix) return checkFix(given, how)
     let v: Verdict = checkAnswer(item.answer, given, audio ? 'heard' : how)
     // Other words, same meaning? Then it is not a plain miss: say so, and give the try back with a hint.
     // Not for heard sentences (those are about catching the exact words).
@@ -165,6 +173,21 @@ function RecallItem({ item, bar, graded, onBusy, onFinished }: {
     if (o.final) settle(itemGrade(o, hints), how === 'typed' ? 'type' : 'say', v === 'slip')
   }
 
+  /** A fix card: the expected sentence, the same mistake again, or your own correct sentence (both models agree). */
+  async function checkFix(given: string, how: 'typed' | 'spoken') {
+    const card = { said: fix!.said, better: item.answer, from: fix!.from, to: fix!.to }
+    let r = judgeFix(card, given, null, null)
+    if (r.reason !== 'exact' && r.reason !== 'same') {
+      const [fixed, same] = await Promise.all([correctOne(given), sameMeaningAs(item.answer, given)])
+      r = judgeFix(card, given, fixed, same)
+    }
+    setFixReason(r.reason)
+    const o = attemptOutcome(r.verdict, prev)
+    if (o.verdict === 'again' && o.again === 'prompt' && hints < HINT_STEPS.length - 1) hint()
+    setOutcome(o)
+    if (o.final) settle(itemGrade(o, hints), how === 'typed' ? 'type' : 'say')
+  }
+
   async function onTake(take: SpeakTake | null) {
     if (!take) return
     onBusy(true)
@@ -181,7 +204,9 @@ function RecallItem({ item, bar, graded, onBusy, onFinished }: {
   }
 
   const step = nextHint(hints)
-  const instruction = audio
+  const instruction = fix
+    ? (mode === 'type' ? 'اكتب الجملة صح' : 'قول الجملة صح')
+    : audio
     ? (mode === 'rate' ? 'اسمع وحاول تلقط الجملة' : mode === 'type' ? 'اسمع واكتب اللي سمعته' : 'اسمع وقول اللي سمعته')
     : mode === 'type' ? 'اكتب الناقص بالإنجليزي' : 'قول الناقص بالإنجليزي'
 
@@ -196,10 +221,18 @@ function RecallItem({ item, bar, graded, onBusy, onFinished }: {
     ? (revealed || hints >= 2 ? blank : null)
     : gap ? <>{gap.before}{blank}{gap.after}</> : blank
 
+  // A fix card: your sentence with the wrong words struck on the front, the right sentence on the back.
+  const fixLine = fix && (revealed || hints >= 3
+    ? <Marked text={item.answer} part={fix.to} as="ins" />
+    : <Marked text={fix.said} part={fix.from} as="del" />)
+  const fixNote = fixReason === 'own' ? 'صحيحة بطريقتك! جملتك صحيحة وبنفس المعنى، والجملة فوق هي الصيغة اللي توقعناها.'
+    : fixReason === 'same' && fix ? `نفس الغلطة${fix.from ? `: قلت ${fix.from} مرة ثانية` : ''}. السبب فوق في البطاقة.` : undefined
+  const hintLabel = (st: (typeof HINT_STEPS)[number]) => (fix ? FIX_HINT[st] : HINT_LABEL[st])
+
   const given = HINT_STEPS[hints - 1]
   const footer = outcome
-    ? <AnswerFooter outcome={outcome} answer={item.answer} hint={given ? HINT_LABEL[given] : undefined}
-        note={sameIdea ? 'المعنى صح، قلتها بكلمات ثانية. العبارة اللي نتعلموا فيها غيرها.' : undefined}
+    ? <AnswerFooter outcome={outcome} answer={item.answer} hint={given ? hintLabel(given) : undefined}
+        note={fixNote ?? (sameIdea ? 'المعنى صح، قلتها بكلمات ثانية. العبارة اللي نتعلموا فيها غيرها.' : undefined)}
         onRetry={() => { setPrev(outcome); setOutcome(null); setAttempt(a => a + 1) }}
         onNext={() => onFinished(grade === 'again')} />
     : mode === 'rate' && revealed
@@ -209,7 +242,7 @@ function RecallItem({ item, bar, graded, onBusy, onFinished }: {
           {mode === 'rate'
             ? <button type="button" onClick={() => { ms.current ??= performance.now() - t0.current; setRevealed(true); sfx('open') }}
                 className="press btn-glow min-h-12 flex-1 cursor-pointer rounded-full bg-cta px-8 font-semibold text-on-cta md:flex-none">اكشف الجملة</button>
-            : step && <HintButton used={hints} label={audio && step === 'sound' ? 'اسمعها أبطأ' : HINT_LABEL[step]} onClick={() => hint()} />}
+            : step && <HintButton used={hints} label={audio && step === 'sound' ? 'اسمعها أبطأ' : hintLabel(step)} onClick={() => hint()} />}
         </TaskAction>
       )
 
@@ -217,9 +250,13 @@ function RecallItem({ item, bar, graded, onBusy, onFinished }: {
     <TaskScreen bar={bar} footer={footer} label="المراجعة">
       <div key={revealed ? 'back' : 'front'} className={revealed ? 'flip-in' : ''}>
         <PromptCard instruction={instruction} band={null} mood={revealed ? (grade === 'again' ? 'thinking' : 'happy') : 'idle'}
-          line={line ?? undefined} meaning={audio ? (revealed ? item.ar : '') : item.ar || item.hint}
+          line={fix ? <span className="en" dir="ltr" lang="en">{fixLine}</span> : line ?? undefined}
+          meaning={fix ? (fix.typeAr ? `الغلطة في: ${fix.typeAr}` : 'فيها غلطة، لقاها؟') : audio ? (revealed ? item.ar : '') : item.ar || item.hint}
           onListen={audio ? () => play() : revealed ? () => { speak(item.answer).catch(() => {}) } : undefined}>
           {item.from && <p className="mt-2 truncate text-sm text-muted">من: <span className="en" dir="ltr">{item.from}</span></p>}
+          {fix && (hints >= 1 || revealed) && fix.whyAr && <p className="mt-2 rounded-[1rem] bg-p-sky px-3 py-2 text-sm"><Mixed text={fix.whyAr} /></p>}
+          {fix && hints === 2 && !revealed && fix.to && <p className="mt-2 text-sm text-muted">التصحيح يبدا بـ <span className="en font-semibold text-act" dir="ltr" lang="en">{letterHint(fix.to)}</span></p>}
+          {fix && revealed && <p className="mt-2 text-sm text-muted">قلت: <span className="en" dir="ltr" lang="en"><Marked text={fix.said} part={fix.from} as="del" /></span></p>}
           {revealed && !audio && gap && <p className="mt-2 text-sm text-muted">قولها في جملتها: <span className="en" dir="ltr" lang="en">{item.context}</span></p>}
           {revealed && slip && <p className="mt-2 text-sm font-semibold text-on-tint-again">انتبه للإملاء: <span className="en" dir="ltr" lang="en">{item.answer}</span></p>}
         </PromptCard>
@@ -256,6 +293,9 @@ function RecallItem({ item, bar, graded, onBusy, onFinished }: {
     </TaskScreen>
   )
 }
+
+/** A fix card's hint ladder: why it was wrong, then the fix's first letters, then the right sentence. */
+const FIX_HINT = { sound: 'ليش غلط؟', letter: 'أول حرف من التصحيح', answer: 'وريني الجملة' } as const
 
 /** The one hint button (08 §4): its label is the next step; three dots inside show what hints have cost so far. */
 function HintButton({ used, label, onClick }: { used: number; label: string; onClick: () => void }) {

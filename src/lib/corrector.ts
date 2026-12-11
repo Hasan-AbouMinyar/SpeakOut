@@ -57,3 +57,12 @@ export async function checkLines(lines: readonly string[], { loadMs = 20_000, bu
   }
   return pairs.length ? summarise(pairs) : null
 }
+
+/** One sentence corrected, or null when the model isn't ready here or takes too long (decide without it). */
+export async function correctOne(text: string, { loadMs = 4000, timeoutMs = 5000 }: { loadMs?: number; timeoutMs?: number } = {}): Promise<string | null> {
+  if (!text.trim()) return null
+  const ok = await Promise.race([warmCorrector(), new Promise<false>(r => setTimeout(() => r(false), loadMs))])
+  if (!ok) return null
+  const r = await Promise.race([call({ type: 'fix', text }), new Promise<null>(r => setTimeout(() => r(null), timeoutMs))])
+  return r && r.ok && r.text !== undefined ? r.text : null
+}

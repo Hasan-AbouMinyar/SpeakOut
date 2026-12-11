@@ -1,5 +1,18 @@
 # Changelog
 
+## 2026-12-11 — «صلّح جملتك»: your own mistakes come back as practice
+
+- **A fourth review kind:** the most useful mistakes of each call and retell (at most 5: the verb first, small
+  words after, never a vague rewrite, never one Ava already noted) become spaced-repetition cards, and so do Ava's
+  own notes. The card shows the sentence you said with the wrong words struck and the kind of mistake; you say or
+  type it right (pushed output, Swain 1995). The same mistake in a later call brings its card back at once.
+- **Judged by both on-device models:** the expected sentence is right; the same mistake again is caught and named
+  («نفس الغلطة»); and a sentence of your own is right too when the grammar corrector finds no mistake in it, the
+  original mistake is gone, and the meaning model says it means the same («صحيحة بطريقتك») (`src/review/fix.ts`).
+- Hints for these cards are written, in order: why it was wrong, the fix's first letters, the sentence.
+- Practice › راجع › «صلّح جملك», with its own count; the cards also join the daily review after the others.
+- «جملك» says which mistakes went to practice.
+
 ## 2026-12-11 — Every sentence you say, checked on your device
 
 - **Grammar corrector on this device:** `gec-t5_small` (Apache-2.0, 94 MB once, ONNX int8) reads every sentence

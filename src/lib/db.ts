@@ -73,7 +73,14 @@ export type MinedPhrase = {
 }
 
 /** A mistake pattern that keeps coming back: grammar, literal translation, collocation, word choice… */
-export type ErrorStat = { key: string; type: string; said: string; better: string; why_ar: string; count: number; lastSeen: number }
+export type ErrorStat = {
+  key: string; type: string; said: string; better: string; why_ar: string; count: number; lastSeen: number
+  /** «صلّح جملتك»: the mistake as a review card (review/fix.ts). No card yet = new, due now. */
+  card?: Card
+  due?: number
+  /** The main change, from the on-device corrector (edits.ts): what to mark, and its Arabic kind. */
+  edit?: { type: string; from: string; to: string }
+}
 
 /**
  * One speaking session, kept for the review and for trends: an old roleplay call, a Live talk (LiveTalk), or a
@@ -149,8 +156,8 @@ export type MinedSentence = {
 /** One graded review, whatever the source: the log FSRS can be re-fitted on later (ADR-004). */
 export type ReviewLog = {
   id?: number
-  kind: 'word' | 'phrase' | 'mined'
-  key: string // word / phrase text / mined sentence key
+  kind: 'word' | 'phrase' | 'mined' | 'fix'
+  key: string // word / phrase text / mined sentence key / mistake key
   grade: Grade
   at: number
   src: string // what produced the grade: 'type' | 'say' | 'used' | 'recall' | 'rate' …
@@ -392,7 +399,7 @@ export async function bankLegacyPhrases(from?: LegacyState | null, now = Date.no
 const errKey = (type: string, said: string) => `${type}:${said.toLowerCase().replace(/[^a-z' ]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 60)}`
 
 /** Remember every correction; the same mistake again raises its count (one bulk read + one bulk write). */
-export async function recordErrors(items: { kind: string; said: string; better: string; why_ar: string }[]) {
+export async function recordErrors(items: { kind: string; said: string; better: string; why_ar: string; edit?: ErrorStat['edit'] }[]) {
   if (!items.length) return
   const now = Date.now()
   const keyed = items.map(i => ({ ...i, key: errKey(i.kind, i.said) }))
@@ -401,7 +408,8 @@ export async function recordErrors(items: { kind: string; said: string; better: 
     const map = new Map<string, ErrorStat>()
     keyed.forEach((k, i) => {
       const cur = map.get(k.key) ?? prev[i] ?? { key: k.key, type: k.kind, said: k.said, better: k.better, why_ar: k.why_ar, count: 0, lastSeen: now }
-      map.set(k.key, { ...cur, better: k.better, why_ar: k.why_ar || cur.why_ar, count: cur.count + 1, lastSeen: now })
+      // The same mistake again: its card comes back now (it wasn't learned yet), whatever FSRS had planned.
+      map.set(k.key, { ...cur, better: k.better, why_ar: k.why_ar || cur.why_ar, count: cur.count + 1, lastSeen: now, ...(k.edit ? { edit: k.edit } : {}), ...(cur.card ? { due: now } : {}) })
     })
     await db.errors.bulkPut([...map.values()])
   })

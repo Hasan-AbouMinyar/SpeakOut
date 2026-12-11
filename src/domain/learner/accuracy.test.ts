@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { accuracyLevel, judge, MAX_SENTENCES, MIN_FOR_LEVEL, sentencesOf, summarise, tidy, toRow } from './accuracy'
+import { accuracyLevel, judge, MAX_SENTENCES, MIN_FOR_LEVEL, sentencesOf, summarise, tidy, toPractice, toRow } from './accuracy'
 
 describe('sentencesOf', () => {
   it('splits, drops fillers at the start, short bits and repeats', () => {
@@ -74,5 +74,23 @@ describe('the focus', () => {
     ])
     expect(s.byType[0].type).toBe('article')
     expect(s.focus).toBe('agree')
+  })
+})
+
+describe('toPractice', () => {
+  const pairs = [
+    { said: 'The life is very hard here.', better: 'Life is very hard here.' },
+    { said: 'Yesterday I go to the market.', better: 'Yesterday I went to the market.' },
+    { said: 'He go to school every day.', better: 'He goes to school every day.' },
+    { said: 'I like my job a lot.', better: 'I like my job a lot.' },
+  ]
+  it('the verb mistakes first, with what to mark', () => {
+    const p = toPractice(summarise(pairs))
+    expect(p.map(x => x.edit.type)).toEqual(['tense', 'agree', 'article'])
+    expect(p[0]).toMatchObject({ said: 'Yesterday I go to the market.', better: 'Yesterday I went to the market.', edit: { from: 'go', to: 'went' } })
+  })
+  it('skips what Ava already noted, and keeps to the cap', () => {
+    expect(toPractice(summarise(pairs), ['he go to school']).map(x => x.edit.type)).toEqual(['tense', 'article'])
+    expect(toPractice(summarise(pairs), [], 1)).toHaveLength(1)
   })
 })

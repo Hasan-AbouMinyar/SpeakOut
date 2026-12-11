@@ -124,4 +124,19 @@ describe('Dexie v7 on a real v6 database', () => {
     const p = await profile()
     expect(p.readScore).toBe(0.5)
   })
+
+  it('«صلّح جملتك»: a mistake becomes a card, a good answer sends it away, the same mistake brings it back', async () => {
+    const { loadReview, gradeItem, fixDueCount } = await import('../review/sources')
+    const said = 'Yesterday I go to the market with my sister.'
+    await m.recordErrors([{ kind: 'grammar', said, better: 'Yesterday I went to the market with my sister.', why_ar: 'زمن', edit: { type: 'tense', from: 'go', to: 'went' } }])
+    const q = await loadReview(Date.now(), 12, ['fixes'])
+    const item = q.find(i => i.fix?.said === said)!
+    expect(item).toMatchObject({ prompt: 'fix', isNew: true, fix: { from: 'go', to: 'went', typeAr: 'زمن الفعل' } })
+    const before = await fixDueCount()
+    await gradeItem(item, { grade: 'good', hints: 0, ms: 3000, mode: 'say' })
+    expect(await fixDueCount()).toBe(before - 1)
+    expect(await m.db.reviews.where('kind').equals('fix').count()).toBe(1)
+    await m.recordErrors([{ kind: 'grammar', said, better: 'Yesterday I went to the market with my sister.', why_ar: 'زمن' }])
+    expect(await fixDueCount()).toBe(before)
+  })
 })
