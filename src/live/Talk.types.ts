@@ -31,6 +31,8 @@ export type LiveTalkProps = {
 }
 
 /** One db.calls row written by this screen (06 §6.6). Old `kind:'roleplay'` rows stay readable: same base fields. */
+import type { AccuracyRow } from '../domain/learner/accuracy'
+
 export type TalkCallRow = {
   kind: 'talk'
   mode: TalkMode
@@ -47,4 +49,6 @@ export type TalkCallRow = {
   targetsUsed: string[]
   voicedMs?: number
   review?: unknown
+  /** Every sentence you said, checked on this device after the call (domain/learner/accuracy.ts). */
+  accuracy?: AccuracyRow
 }

@@ -3,18 +3,19 @@
 //   fluency  ← live calls: speed, fillers, restarts, turn length + runs (words between pauses) + the diagnostic
 //   lexis    ← word/collocation/literal-translation corrections per 100 words, phrases you now use + diagnostic,
 //              and the RANGE of your own words in calls (which CEFR levels they come from: lexis.ts)
-//   grammar  ← grammar corrections per 100 words in calls + the diagnostic,
+//   grammar  ← grammar corrections per 100 words in calls + the diagnostic + the share of your sentences with no
+//              mistake (the on-device corrector: accuracy.ts),
 //              and the RANGE of structures you produce (CEFR-J Grammar Profile: grammarRange.ts)
 // Every source is evidence with a weight; recent evidence counts more. Each skill ends as a CEFR band.
 import { delivery, type Turn } from '../delivery/metrics'
-import { BANDS, bandOf, fuse, interp, valueOf, type Band, type Evidence } from './cefr'
+import { BANDS, bandOf, fuse, interp, valueOf, type Band, type Evidence, accuracyLevel } from './cefr'
 
 export type Skill = 'pron' | 'fluency' | 'lexis' | 'grammar'
 export const SKILLS: Skill[] = ['pron', 'fluency', 'lexis', 'grammar']
 
 export type RunInput = { at: number; mlr: number; words: number }
 /** `kind` 'retell': a monologue with no corrections — fluency evidence only (no errors ≠ zero errors). */
-export type CallInput = { at: number; kind?: string; turns: Turn[]; feedback: { kind: string }[]; targetsUsed: string[]; voicedMs?: number }
+export type CallInput = { at: number; kind?: string; turns: Turn[]; feedback: { kind: string }[]; targetsUsed: string[]; voicedMs?: number; accuracy?: { checked: number; clean: number } }
 export type DiagnosticInput = { at: number; skills: Partial<Record<Skill, number>> } // scale values 0–6
 export type MasteryInput = {
   now: number
@@ -81,6 +82,9 @@ export function mastery(i: MasteryInput): Mastery {
     if (range !== null) ev.lexis.push({ value: range, weight: r, source: 'range' })
     const gram = i.grammarOf?.(mine) ?? null
     if (gram !== null) ev.grammar.push({ value: gram, weight: r * 0.7, source: 'structures' })
+    // Accuracy: every sentence checked by the on-device corrector (error-free share), not only what Ava noted.
+    const acc = c.accuracy ? accuracyLevel(c.accuracy.checked, c.accuracy.clean) : null
+    if (acc !== null) ev.grammar.push({ value: acc, weight: r, source: 'accuracy' })
     if (words >= 40 && c.kind !== 'retell') {
       const per100 = (k: (x: string) => boolean) => (c.feedback.filter(x => k(x.kind)).length / words) * 100
       ev.grammar.push({ value: fromErrorRate(per100(k => k === 'grammar')), weight: r, source: 'calls' })

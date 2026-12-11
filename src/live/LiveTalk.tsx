@@ -34,6 +34,8 @@ import { setCallActive, sfx } from '../lib/sfx'
 import { Recorder } from '../lib/speech'
 import { liveBudget, noteLiveCall, usageToday } from '../lib/usage'
 import { StructureRange, WordRange } from '../learner/WordRange'
+import { SentenceCheck, useSentenceCheck, warmCorrectorIfCached } from '../learner/SentenceCheck'
+import { toRow, type Accuracy } from '../domain/learner/accuracy'
 import { gapOf, mlrOf, pickCorrections, queueTalkReview, drainTalkReviews, repaired, runTalkReview, saveTalkCall, spokeIn, talkShare, wellSaidLocal, type CallReview, type Correction, type ReviewInput } from '../lib/callreview'
 import type { Feedback, LiveOptions, LiveSession, TokenCheck } from '../ports/speech'
 import { MicRecovery, useListen } from '../ui'
@@ -290,6 +292,8 @@ function Call({ ctx, topic, token, plan, onEnd, onBack }: {
 }) {
   const [status, setStatus] = useState<Status>('connecting')
   const [attempt, setAttempt] = useState(0)
+  // The on-device corrector loads during the call (only when already downloaded), ready for the review.
+  useEffect(() => { warmCorrectorIfCached() }, [])
   const [choice, setChoice] = useState<EngineChoice | null>(null)
   const [turns, setTurns] = useState<Turn[]>([])
   const [used, setUsed] = useState<readonly string[]>([])
@@ -680,13 +684,30 @@ function Review({ state, ctx, result: r, next, onDone, onAgain, onExit }: {
   const [borrowed, setBorrowed] = useState<number | null>(null)
   const outcome: TalkOutcome = { at: r.endedAt, mode: r.mode, engine: r.engine, seconds: r.seconds, spoke, targetsUsed: r.used }
   const label = topicLabel(r.topic)
+  const mine = useMemo(() => r.turns.filter(t => t.who === 'you' && !t.typed).map(t => t.text), [r.turns])
+  // Every sentence checked on this device: kept on the call row (mistake map, level) and used for the fixes
+  // when the online coach can't answer.
+  const accRef = useRef<Accuracy | null>(null)
+  const accWait = useRef<{ p: Promise<void>; done: () => void } | null>(null)
+  if (!accWait.current) { let done = () => {}; const p = new Promise<void>(res => { done = res }); accWait.current = { p, done } }
+  const check = useSentenceCheck(mine, spoke, acc => {
+    accRef.current = acc
+    accWait.current?.done()
+    void db.calls.where('at').equals(r.endedAt).modify(c => { (c as TalkCallRow).accuracy = toRow(acc) }).catch(() => {})
+  })
+
+  useEffect(() => { if (check.status === 'off' || check.status === 'done') accWait.current?.done() }, [check.status])
+  /** The coach failed: give the on-device check a little time to supply the fixes instead. */
+  const localFixes = async () => { await Promise.race([accWait.current?.p, new Promise(res => setTimeout(res, 15_000))]) }
 
   // The fixes are chosen once: a review that lands after «شوف اللي جاهز» fills the result, never the cards in hand.
   const chosen = useRef(false)
   const startFixes = (review: CallReview | null) => {
     if (chosen.current) return
     chosen.current = true
-    const list = pickCorrections(r.feedback, review?.rephrasings ?? [])
+    // Ava's notes, then the coach's rephrasings, then the on-device corrector's (if it finished in time).
+    const local = (accRef.current?.items ?? []).map(i => ({ said: i.said, native: i.better, register: 'casual' as const, whyAr: i.main.whyAr }))
+    const list = pickCorrections(r.feedback, [...(review?.rephrasings ?? []), ...local])
     setFixes(list)
     setStage(list.length ? 'fix' : 'done')
   }
@@ -716,7 +737,7 @@ function Review({ state, ctx, result: r, next, onDone, onAgain, onExit }: {
         topic: r.topic.kind === 'learner' ? r.topic.topic : r.topic.kind === 'source' ? r.topic.title : undefined,
       }
       const job = { at: r.endedAt, model: state.model, input }
-      if (typeof navigator !== 'undefined' && navigator.onLine === false) { queueTalkReview(job); if (alive) { setQueued(true); startFixes(null) } return }
+      if (typeof navigator !== 'undefined' && navigator.onLine === false) { queueTalkReview(job); if (alive) setQueued(true); await localFixes(); if (alive) startFixes(null); return }
       try {
         const res = await runTalkReview(job)
         if (!alive) return
@@ -724,7 +745,9 @@ function Review({ state, ctx, result: r, next, onDone, onAgain, onExit }: {
         startFixes(res.review)
       } catch {
         queueTalkReview(job)
-        if (alive) { setQueued(true); startFixes(null) }
+        if (alive) setQueued(true)
+        await localFixes()
+        if (alive) startFixes(null)
       }
     })()
     return () => { alive = false }
@@ -788,8 +811,9 @@ function Review({ state, ctx, result: r, next, onDone, onAgain, onExit }: {
                 </ul>
               </section>
             )}
-            {spoke && <WordRange lines={r.turns.filter(t => t.who === 'you' && !t.typed).map(t => t.text)} />}
-            {spoke && <StructureRange lines={r.turns.filter(t => t.who === 'you' && !t.typed).map(t => t.text)} />}
+            {spoke && <SentenceCheck check={check} />}
+            {spoke && <WordRange lines={mine} />}
+            {spoke && <StructureRange lines={mine} />}
             <p className="text-sm text-muted">
               حكيت <span className="num font-semibold text-ink">{Math.round(talkShare(r.turns) * 100)}٪</span> من الكلام
               {r.targets.length > 0 && <> · استعملت <span className="num font-semibold text-ink">{r.used.length}</span> من <span className="num">{r.targets.length}</span> عبارات</>}

@@ -24,3 +24,12 @@ export function fuse(ev: Evidence[]): { value: number; weight: number } | null {
   if (w <= 0) return null
   return { value: clampScale(ev.reduce((s, e) => s + e.value * e.weight, 0) / w), weight: w }
 }
+
+/** Fewer sentences checked by the on-device corrector than this say nothing about your level (accuracy.ts). */
+export const MIN_FOR_LEVEL = 8
+
+/** Share of error-free sentences → the scale (error-free units: Foster & Skehan 1996). Too few sentences → null. */
+export function accuracyLevel(checked: number, clean: number): number | null {
+  if (checked < MIN_FOR_LEVEL) return null
+  return interp(clean / checked, [[0.2, 1], [0.4, 2], [0.6, 3], [0.75, 4], [0.88, 5.2]])
+}

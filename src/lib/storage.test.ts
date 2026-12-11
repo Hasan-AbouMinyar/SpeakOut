@@ -47,6 +47,11 @@ describe('local ONNX runtime files', () => {
 
 describe('server model allowlist', () => {
   it('includes the meaning model', () => expect(ALLOWED_REPOS.map(r => r.repo)).toContain('Xenova/nli-deberta-v3-xsmall'))
+  it('includes the grammar corrector, and only its files', () => {
+    expect(ALLOWED_REPOS.map(r => r.repo)).toContain('JonaWhisper/jonawhisper-gec-t5-small-onnx')
+    expect(allowedPath('JonaWhisper/jonawhisper-gec-t5-small-onnx/resolve/main/decoder_model_int8.onnx')).toBe(true)
+    expect(allowedPath('JonaWhisper/other-model/resolve/main/model.onnx')).toBe(false)
+  })
   const repo = ALLOWED_REPOS[0].repo
   it('is an array and accepts only listed repos with plain file paths', () => {
     expect(Array.isArray(ALLOWED_REPOS)).toBe(true)

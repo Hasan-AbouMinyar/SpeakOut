@@ -1,4 +1,4 @@
-// Model files for the on-device models (phoneme analyser, meaning check), mirrored from Hugging Face and kept on disk.
+// Model files for the on-device models (phoneme analyser, meaning check, grammar corrector), mirrored from Hugging Face and kept on disk.
 // The browser asks /hf/<repo>/resolve/main/<file>; the first request downloads once, every later one is local and instant.
 import { createReadStream, createWriteStream, existsSync, mkdirSync, readdirSync, renameSync, statSync } from 'node:fs'
 import { dirname, join, normalize, sep } from 'node:path'
@@ -9,6 +9,7 @@ import { Readable } from 'node:stream'
 export const ALLOWED_REPOS = [
   { repo: 'onnx-community/wav2vec2-lv-60-espeak-cv-ft-ONNX', label: 'تحليل النطق الدقيق', approxMB: 240 },
   { repo: 'Xenova/nli-deberta-v3-xsmall', label: 'فهم المعنى (يقبل إجابتك لو قلتها بكلمات ثانية)', approxMB: 87 },
+  { repo: 'JonaWhisper/jonawhisper-gec-t5-small-onnx', label: 'مصحّح الجمل (يحلل كل جملة قلتها في المكالمة)', approxMB: 94 },
 ] as const
 
 /** "repo/resolve/main/file" for an allowed repo, with a plain file path (no "..", no absolute parts). */

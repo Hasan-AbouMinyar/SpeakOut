@@ -1,5 +1,20 @@
 # Changelog
 
+## 2026-12-11 — Every sentence you say, checked on your device
+
+- **Grammar corrector on this device:** `gec-t5_small` (Apache-2.0, 94 MB once, ONNX int8) reads every sentence
+  you said after a call or a retell and corrects it, with no internet. Chosen after measuring 6 open models on 40
+  typical Arabic-speaker mistakes and 20 correct sentences: 34/40 corrected exactly, 1 false alarm. A small
+  specialised model beat general LLMs 5 to 13 times its size (Qwen2.5-0.5B: 23/40 with 9 false alarms; Qwen2.5-1.5B: 28/40 with 5) (docs/plan/07 §3.2).
+- **What kind of mistake, and why (in Arabic):** each correction is aligned word by word and classified (tense,
+  agreement, verb form, questions, articles, prepositions, plurals, an extra pronoun, word order, a missing "it"…),
+  with Arabic-speaker patterns explained on their own: I am agree, since three years, discuss about, I have 25
+  years, the life, I am not swim, advices, afraid from (`src/domain/learner/edits.ts`).
+- After a call or retell, «جملك»: how many sentences had no mistake, the kinds, the one to focus on, and each
+  mistake marked with its reason. When the online coach can't answer, the call's fixes come from it.
+- Kept with the call: the mistake map now sees every sentence, not only Ava's notes, and the share of error-free
+  sentences counts toward grammar in your level.
+
 ## 2026-12-11 — Your grammar range, and a model that understands meaning
 
 - **Grammar range (CEFR-J Grammar Profile):** 37 structures found in your own speech (present perfect, past

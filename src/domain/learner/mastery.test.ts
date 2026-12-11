@@ -4,7 +4,7 @@ import { cefrTableOf, levelOf as cefrLevelOf, type CefrFile } from '../../lib/ce
 import { rangeOf as lexRange } from './lexis'
 import { bandOf, fuse, interp } from './cefr'
 import { contentLevel, fluencyOfCall, mastery, measured, overall, weakest, type Mastery } from './mastery'
-import { mistakeMap } from './mistakes'
+import { mistakeMap, mistakesOf } from './mistakes'
 
 const NOW = Date.UTC(2026, 11, 7)
 const DAY = 86_400_000
@@ -74,6 +74,30 @@ describe('mistake map', () => {
     expect(g.trend).toBe('better')
     expect(g.total).toBe(10)
     expect(map.find(x => x.kind === 'calque')!.examples[0].said).toBe('open the light')
+  })
+})
+
+describe('the on-device corrector in the map and the level', () => {
+  const fb = (kind: string, said: string) => ({ kind, said, better: said + '!', why_ar: '' })
+  const acc = (mistakes: ReturnType<typeof fb>[], checked = 10) => ({ checked, clean: checked - mistakes.length, mistakes })
+
+  it('adds the sentences Ava did not note, never the same sentence twice', () => {
+    const c = { ...call(NOW, 25, 120, undefined, 4, [fb('grammar', 'he go to work')]), accuracy: acc([fb('grammar', 'He go to work.'), fb('word', 'I am boring')]) }
+    expect(mistakesOf(c).map(m => m.said)).toEqual(['he go to work', 'I am boring'])
+  })
+
+  it('never calls you "worse" because newer calls were checked sentence by sentence', () => {
+    const old = [0, 1, 2].map(i => call(NOW - (10 + i) * DAY, 25, 120, undefined, 4, [fb('grammar', `he go ${i}`)]))
+    const recent = [0, 1, 2].map(i => ({ ...call(NOW - i * DAY, 25, 120), accuracy: acc([fb('grammar', `a ${i}`), fb('grammar', `b ${i}`), fb('grammar', `c ${i}`)]) }))
+    expect(mistakeMap([...old, ...recent]).find(x => x.kind === 'grammar')!.trend).toBe('new')
+  })
+
+  it('the share of error-free sentences counts toward grammar', () => {
+    const base = { now: NOW, reads: [], diagnostic: null, phrasesActive: 0 }
+    const sloppy = mastery({ ...base, calls: [{ ...call(NOW, 25, 120), accuracy: { checked: 20, clean: 4 } }] })
+    const clean = mastery({ ...base, calls: [{ ...call(NOW, 25, 120), accuracy: { checked: 20, clean: 18 } }] })
+    expect(clean.grammar!.value).toBeGreaterThan(sloppy.grammar!.value)
+    expect(clean.grammar!.sources).toContain('accuracy')
   })
 })
 

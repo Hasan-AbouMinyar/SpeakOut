@@ -13,22 +13,35 @@ export type MistakeGroup = {
   examples: Example[] // newest first, distinct
 }
 
-type Call = { at: number; mode?: string; turns: Turn[]; feedback: { kind: string; said: string; better: string; why_ar: string }[] }
+type Fb = { kind: string; said: string; better: string; why_ar: string }
+type Call = { at: number; mode?: string; turns: Turn[]; feedback: Fb[]; accuracy?: { mistakes: Fb[] } }
+
+/** Ava's notes, plus the on-device corrector's finds in sentences she didn't note (one mistake per sentence). */
+export function mistakesOf(c: Pick<Call, 'feedback' | 'accuracy'>): Fb[] {
+  const key = (s: string) => s.toLowerCase().replace(/[^a-z' ]/g, '').replace(/\s+/g, ' ').trim()
+  const noted = c.feedback.map(f => key(f.said)).filter(Boolean)
+  const extra = (c.accuracy?.mistakes ?? []).filter(m => { const k = key(m.said); return !noted.some(n => k.includes(n) || n.includes(k)) })
+  return [...c.feedback, ...extra]
+}
 export const KINDS: MistakeKind[] = ['grammar', 'word', 'collocation', 'calque', 'phrasing', 'pronunciation']
 
 export function mistakeMap(calls: Call[], window = 3): MistakeGroup[] {
   // Typed solo rows have no words: they would only dilute the window.
   const sorted = calls.filter(c => c.mode !== 'solo').sort((a, b) => b.at - a.at)
   const words = sorted.map(c => delivery(c.turns).words)
+  const found = sorted.map(mistakesOf)
+  // Calls checked sentence by sentence find more than Ava's notes alone: never compare the two (a false "worse").
+  const checked = sorted.map(c => !!c.accuracy)
   const rate = (from: number, to: number, kind: string) => {
     const slice = sorted.slice(from, to)
     const w = words.slice(from, to).reduce((a, b) => a + b, 0)
     if (!slice.length || w < 30) return null
-    return (slice.reduce((n, c) => n + c.feedback.filter(f => f.kind === kind).length, 0) / w) * 100
+    return (found.slice(from, to).reduce((n, f) => n + f.filter(x => x.kind === kind).length, 0) / w) * 100
   }
   return KINDS.map(kind => {
-    const all = sorted.flatMap(c => c.feedback.filter(f => f.kind === kind).map(f => ({ ...f, at: c.at })))
-    const recent = rate(0, window, kind) ?? 0, earlier = rate(window, 2 * window, kind)
+    const all = sorted.flatMap((c, i) => found[i].filter(f => f.kind === kind).map(f => ({ ...f, at: c.at })))
+    const same = checked.slice(0, window).some(Boolean) === checked.slice(window, 2 * window).some(Boolean)
+    const recent = rate(0, window, kind) ?? 0, earlier = same ? rate(window, 2 * window, kind) : null
     const trend: MistakeGroup['trend'] = earlier === null ? 'new'
       : recent < earlier * 0.7 ? 'better' : recent > earlier * 1.3 + 0.2 ? 'worse' : 'same'
     const seen = new Set<string>()
